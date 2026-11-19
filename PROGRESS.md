@@ -1,0 +1,80 @@
+# Progress Tracker
+
+Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
+
+**Current phase:** Not started (docs created)
+**Last updated:** 2026-11-19
+
+## Phase 0: Setup
+- [ ] 0.1 Monorepo scaffold (client Vite React JS, server Express)
+- [ ] 0.2 ESLint, Prettier, Vitest configured
+- [ ] 0.3 Root scripts: dev, test, lint
+- [ ] 0.4 Env loader with zod validation
+- [ ] 0.5 README with run instructions
+
+## Phase 1: Backend foundation
+- [ ] 1.1 Express app, Mongo connection, health route
+- [ ] 1.2 Error handler and response envelope
+- [ ] 1.3 zod validation middleware
+- [ ] 1.4 helmet, CORS, rate limiting
+
+## Phase 2: Auth
+- [ ] 2.1 User model
+- [ ] 2.2 Register and login (local)
+- [ ] 2.3 Google OAuth
+- [ ] 2.4 JWT cookie, `/auth/me`, logout
+- [ ] 2.5 Safe account merge rule and tests
+
+## Phase 3: Resume
+- [ ] 3.1 Resume model and zod schema
+- [ ] 3.2 PDF to text (LangChain PDFLoader from memory)
+- [ ] 3.3 LLM structured extraction (Groq, Gemini fallback)
+- [ ] 3.4 `/resume/parse`, `/resume` save and get
+- [ ] 3.5 `resumeQuery` builder
+- [ ] 3.6 Tests with sample resume
+
+## Phase 4: Job ingestion [!] needs pasted API docs
+- [ ] 4.1 Provider modules (fixtures first)
+- [ ] 4.2 Normalizer and dedupe
+- [ ] 4.3 Job model and indexes
+- [ ] 4.4 Pinecone service
+- [ ] 4.5 Cleanup service and cascade
+- [ ] 4.6 Ingestion orchestration and IngestRun
+- [ ] 4.7 Scheduler (07:00 IST), catch-up, lock
+- [ ] 4.8 Guarded manual trigger
+
+## Phase 5: Matching
+- [ ] 5.1 Pinecone search
+- [ ] 5.2 LLM scoring and validation
+- [ ] 5.3 Description generation and cache
+- [ ] 5.4 Match persistence and status
+- [ ] 5.5 Triggers (resume save, after ingest)
+
+## Phase 6: Applications and account
+- [ ] 6.1 Applied mark/unmark and filters
+- [ ] 6.2 Export JSON
+- [ ] 6.3 Delete account with cascade
+
+## Phase 7A: Frontend foundation and onboarding
+- [ ] 7A.1 Tailwind tokens and base components
+- [ ] 7A.2 Login and register pages
+- [ ] 7A.3 Onboarding choice, upload, manual form
+- [ ] 7A.4 Review step and links step
+
+## Phase 7B: Frontend jobs experience
+- [ ] 7B.1 Jobs page two-pane
+- [ ] 7B.2 MatchRing and job detail
+- [ ] 7B.3 Applied checkbox and filter
+- [ ] 7B.4 Account menu (edit resume, export, delete, logout)
+- [ ] 7B.5 Loading, empty, error states
+- [ ] 7B.6 Responsive layout and animations
+
+## Phase 8: Hardening and deploy
+- [ ] 8.1 Security review
+- [ ] 8.2 Accessibility pass
+- [ ] 8.3 EC2, Nginx, PM2, HTTPS
+- [ ] 8.4 Production dry run
+
+## Phase 9: Polish
+- [ ] 9.1 Copy and micro-interactions
+- [ ] 9.2 Final docs
