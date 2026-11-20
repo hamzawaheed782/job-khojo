@@ -2,15 +2,15 @@
 
 Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
-**Current phase:** Not started (docs created)
-**Last updated:** 2026-11-19
+**Current phase:** Phase 0 complete → Phase 1 next
+**Last updated:** 2026-11-20
 
 ## Phase 0: Setup
-- [ ] 0.1 Monorepo scaffold (client Vite React JS, server Express)
-- [ ] 0.2 ESLint, Prettier, Vitest configured
-- [ ] 0.3 Root scripts: dev, test, lint
-- [ ] 0.4 Env loader with zod validation
-- [ ] 0.5 README with run instructions
+- [x] 0.1 Monorepo scaffold (client Vite React JS, server Express)
+- [x] 0.2 ESLint, Prettier, Vitest configured
+- [x] 0.3 Root scripts: dev, test, lint
+- [x] 0.4 Env loader with zod validation
+- [x] 0.5 README with run instructions
 
 ## Phase 1: Backend foundation
 - [ ] 1.1 Express app, Mongo connection, health route

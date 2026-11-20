@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design system CSS variables — see docs/DESIGN_SYSTEM.md */
+:root {
+  --color-primary: #086582;
+  --color-secondary: #a8c9d5;
+  --color-bg: #ffffff;
+  --color-bg-alt: #f4f9fc;
+  --color-text: #252525;
+  --color-text-muted: #858585;
+  --color-border: #e1e6ea;
+  --color-error: #b42318;
+  --color-success: #067647;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration-base: 300ms;
+  --duration-ring: 600ms;
+}
+
+/* Respect prefers-reduced-motion — disable movement, keep opacity */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}

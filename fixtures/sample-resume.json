@@ -1,0 +1,110 @@
+{
+  "originalFileName": "Resume2.pdf",
+  "fileSize": 98528,
+  "pageCount": 1,
+  "aiProvider": "groq",
+  "aiModel": "openai/gpt-oss-120b",
+  "parsedData": {
+    "personalInfo": {
+      "fullName": "MOHD HAMZA",
+      "title": "FULL STACK DEVELOPER",
+      "email": "hamzasid2324@gmail.com",
+      "phone": "+919 838454957",
+      "location": "Lucknow",
+      "linkedin": "",
+      "github": "",
+      "website": ""
+    },
+    "professionalSummary": "MCA student with a B.Sc. in Mathematics from the University of Lucknow, focused on full-stack software development, problem-solving, and AI engineering. Familiar with Retrieval-Augmented Generation (RAG), embeddings, vector search, and AI application development. Strong analytical foundation with a keen interest in Data Structures and Algorithms, backend engineering, and scalable software systems.",
+    "skills": {
+      "technical": [
+        "C",
+        "C++",
+        "Java",
+        "JavaScript",
+        "Python"
+      ],
+      "toolsAndTechnologies": [
+        "VS Code",
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React.js",
+        "Node.js",
+        "Express",
+        "MongoDB",
+        "MySQL",
+        "Oracle",
+        "Git",
+        "GitHub",
+        "AWS"
+      ],
+      "softSkills": [
+        "Adaptability",
+        "Quick Learner",
+        "Teamwork",
+        "Collaboration"
+      ],
+      "languages": [
+        "Hindi",
+        "English"
+      ]
+    },
+    "experience": [],
+    "education": [
+      {
+        "institution": "International Institute for Special Education",
+        "degree": "Master of Computer Applications",
+        "fieldOfStudy": "Computer Applications",
+        "startDate": "01/2025",
+        "endDate": "01/2027",
+        "gradeOrGpa": ""
+      },
+      {
+        "institution": "F.A.A. degree college",
+        "degree": "Bachelor of Science",
+        "fieldOfStudy": "Mathematics",
+        "startDate": "01/2022",
+        "endDate": "01/2025",
+        "gradeOrGpa": ""
+      }
+    ],
+    "projects": [
+      {
+        "name": "Compilee - compile",
+        "description": "Built a browser-based code execution platform where users can write, run, and track programs across multiple languages. Developed with React.js, Node.js/Express, MongoDB, JWT-based authentication, and Google OAuth; includes a Monaco code editor, standard-input support, execution results, and per-user submission history. Deployed the application on AWS EC2 and integrated a separately self-hosted Judge0 API instance on another EC2 server for isolated code execution.",
+        "technologies": [
+          "React.js",
+          "Node.js",
+          "Express",
+          "MongoDB",
+          "JWT",
+          "Google OAuth",
+          "Monaco editor",
+          "AWS EC2",
+          "Judge0 API"
+        ],
+        "link": ""
+      },
+      {
+        "name": "Movie-browser – movie-browser",
+        "description": "Developed a responsive web-based movie search application using HTML5, CSS3, and Vanilla JavaScript, integrating the OMDb REST API to fetch and display real-time movie metadata. Built an interactive search interface with real-time input event listeners, allowing users to search movies by title, filter results, and view detailed modal/card overviews. Implemented asynchronous data fetching using fetch() and async/await to handle search queries.",
+        "technologies": [
+          "HTML5",
+          "CSS3",
+          "JavaScript",
+          "OMDb REST API",
+          "fetch",
+          "async/await"
+        ],
+        "link": ""
+      }
+    ],
+    "certifications": []
+  },
+  "rawTextSnippet": "MOHD HAMZA\n• Lucknow • +919 838454957 • hamzasid2324@gmail.com\nGithub Linkedin leetcode\nFULL STACK DEVELOPER\nMCA student with a B.Sc. in Mathematics from the University of\nLucknow, focused on full-stack software development, problem-\nsolving, and AI engineering. Familiar with Retrieval-Augmented\nGeneration (RAG), embeddings, vector search, and AI application\ndevelopment. Strong analytical foundation with a keen interest in Data\nStructures and Algorithms, backend engineering, and scalable\nsoftware systems.\nPROJECTS\nCompilee - compile\n• Built a browser-based code execution platform where users\ncan write, run, and track programs across multiple languages.\n• Developed with React.js, Node.js/Express, MongoDB, JWT-\nbased authentication, and Google OAuth; includes a Monaco\ncode editor, standard-input support, execution results, and\nper-user submission history.\n• Deployed the application on AWS EC2 and integrated a\nseparately self-hosted Judge0 API instance on another EC2\nserver for isolated code execution.\nMovie-browser – movie-browser\n• Developed a responsive web-based movie search application\nusing HTML5, CSS3, and Vanilla JavaScript, integrating the\nOMDb REST API to fetch and display real-time movie metadata.\n• Built an interactive search interface with real-time input event\nlisteners, allowing users to search movies by title, filter results,\nand view detailed modal/card overviews.\n• Implemented asynchronous data fetching using fetch() and\nasync/await to handle search queries.\nVO",
+  "_id": "6aecb37473765ab1bd1e2437",
+  "createdAt": "2026-11-05T16:48:52.919Z",
+  "updatedAt": "2026-11-05T16:48:52.919Z",
+  "__v": 0
+}

@@ -2,7 +2,7 @@
 
 Format: `D-xxx | date | decision | reason`. Add new entries at the bottom. Entries marked *(human)* came from the project owner.
 
-- D-001 | 2026-11-17 | App name is **JobKhoj** (placeholder chosen by the agent author, owner said "fill for me"); stored in one constant. | Easy rename later.
+- D-001 | 2026-11-17 | App name is **JobKhojo** (placeholder chosen by the agent author, owner said "fill for me"); stored in one constant. | Easy rename later.
 - D-002 | 2026-11-17 | Site is Lucknow (Uttar Pradesh) only, all tech jobs, fixed role query "IT and software developer". *(human)* | No location or preference inputs; matching by resume only.
 - D-003 | 2026-11-17 | One job-API query per day; maximize results within that query. *(human)* Interpreted as one per provider. | API cost.
 - D-004 | 2026-11-17 | JavaScript on client and server, React + Vite, Express, Tailwind, Framer Motion, npm, monorepo. *(human defaults)* | Simplicity.
@@ -11,7 +11,7 @@ Format: `D-xxx | date | decision | reason`. Add new entries at the bottom. Entri
 - D-007 | 2026-11-17 | Safe merge: Google sign-in onto a password account deletes the password hash. | Prevents pre-registration takeover since emails are unverified. (agent author; confirm)
 - D-008 | 2026-11-17 | Resume PDF only, 5 MB, deleted after parsing, parse failure falls back to manual form, user reviews parsed data. *(human)* | Privacy and UX.
 - D-009 | 2026-11-17 | Resume schema = structure of `resume.json` sample, plus `leetcode` and `codeforces` link fields. *(human)* | Owner provided it.
-- D-010 | 2026-11-17 | Pinecone: index `lucknow-jobs`, namespace `jobs`, integrated embeddings (send text), host URL in `.env`. *(human)* | Pinecone embeds for us.
+- D-010 | 2026-11-17 | Pinecone: index `lucknow-jobs`, namespace `jobs`, integrated embeddings (send text),model - llama-text-embed-v2, host URL in `.env`. *(human)* | Pinecone embeds for us.
 - D-011 | 2026-11-17 | LLMs: Groq primary, Gemini fallback. Similarity first, LLM re-ranks and explains. Show only >= 35%. *(human defaults)* | Consistent scores.
 - D-012 | 2026-11-17 | Matching runs on resume save and after each daily ingest. *(human default)* | Fresh results.
 - D-013 | 2026-11-17 | AI descriptions only for LLM-matched jobs, generated once per job and cached. *(human)* | Saves LLM cost.
