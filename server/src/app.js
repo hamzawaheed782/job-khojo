@@ -1,7 +1,10 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
+import { errorHandler } from './middleware/errorHandler.js';
+import { defaultLimiter } from './middleware/rateLimiter.js';
 
 const app = express();
 
@@ -9,6 +12,8 @@ const app = express();
 app.use(helmet());
 
 // --- CORS: only CLIENT_URL with credentials ---
+// State-changing routes accept only JSON (and multipart for uploads) —
+// this, combined with SameSite=Lax cookies, mitigates CSRF.
 app.use(
   cors({
     origin: env.CLIENT_URL,
@@ -20,19 +25,32 @@ app.use(
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
-// --- Routes (more added in later phases) ---
+// --- Cookie parsing (for JWT httpOnly cookie) ---
+app.use(cookieParser());
 
-/** Health check — no auth required. */
+// --- Global rate limit: 100 req/min per IP ---
+// More specific limiters (authLimiter, resumeParseLimiter) are applied per-route.
+app.use(defaultLimiter);
+
+// ---------------------------------------------------------------------------
+// Routes
+// (Auth, resume, jobs, applications, account routers added in later phases)
+// ---------------------------------------------------------------------------
+
+/** Health check — no auth, no extra rate limit. */
 app.get('/api/health', (_req, res) => {
   res.json({ success: true, data: { status: 'ok' } });
 });
 
-// --- 404 handler (must be last) ---
+// --- 404 handler ---
 app.use((_req, res) => {
   res.status(404).json({
     success: false,
     error: { code: 'NOT_FOUND', message: 'Route not found' },
   });
 });
+
+// --- Centralized error handler (must be last middleware) ---
+app.use(errorHandler);
 
 export default app;

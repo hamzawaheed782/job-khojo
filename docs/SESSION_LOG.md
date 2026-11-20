@@ -19,9 +19,9 @@ Decisions: D-001 to D-018.
 Problems / blockers: Provider API docs not yet pasted.
 Next: Human completes the checklist, then "start Phase 0".
 
-## 2026-11-20 | Session 1
-Goal: Phase 0 — monorepo scaffold, tooling, env validation, tests.
-Done: Root package.json (npm workspaces), server + client package.json, ESLint (.eslintrc.cjs), Prettier (.prettierrc), Vitest configs, root dev/test/lint scripts, server env schema (zod), env.js, constants.js, db.js skeleton, app.js (Express + helmet + CORS + health route), index.js, client Vite + React + Tailwind scaffold, 14 tests total (12 server, 2 client) all passing, lint clean.
-Decisions: none new (all within Phase 0 scope).
+## 2026-11-20 | Session 2
+Goal: Phase 1 — error handler, response envelope, zod validation middleware, rate limiting.
+Done: AppError class, apiResponse helpers, errorHandler middleware (ZodError, AppError, Mongo 11000, CastError, multer, 500), validateBody/validateParams/validateQuery factories, three rate limiters (auth 10/15m, resume 5/h, default 100/min), app.js wired with cookie-parser + all middleware. 29 server tests all passing, lint clean.
+Decisions: none new.
 Problems / blockers: none.
-Next: Phase 1 — Express error handler, response envelope middleware, zod validation middleware, rate limiting.
+Next: Phase 2 — User model, register/login (local), Google OAuth, JWT cookie, /auth/me, logout, safe merge rule, tests.

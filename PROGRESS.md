@@ -2,7 +2,7 @@
 
 Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
-**Current phase:** Phase 0 complete → Phase 1 next
+**Current phase:** Phase 1 complete → Phase 2 next
 **Last updated:** 2026-11-20
 
 ## Phase 0: Setup
@@ -13,10 +13,10 @@ Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]
 - [x] 0.5 README with run instructions
 
 ## Phase 1: Backend foundation
-- [ ] 1.1 Express app, Mongo connection, health route
-- [ ] 1.2 Error handler and response envelope
-- [ ] 1.3 zod validation middleware
-- [ ] 1.4 helmet, CORS, rate limiting
+- [x] 1.1 Express app, Mongo connection, health route
+- [x] 1.2 Error handler and response envelope
+- [x] 1.3 zod validation middleware
+- [x] 1.4 helmet, CORS, rate limiting
 
 ## Phase 2: Auth
 - [ ] 2.1 User model
