@@ -25,3 +25,10 @@ Done: AppError class, apiResponse helpers, errorHandler middleware (ZodError, Ap
 Decisions: none new.
 Problems / blockers: none.
 Next: Phase 2 — User model, register/login (local), Google OAuth, JWT cookie, /auth/me, logout, safe merge rule, tests.
+
+## 2026-11-29 | Session 3
+Goal: Phase 2 — full auth system.
+Done: User model (email unique+lowercase, passwordHash, googleId, onboardingStatus, matchStatus, hashPassword static, verifyPassword instance), Passport.js local+Google strategies, JWT httpOnly cookie middleware (signAndSetCookie, clearCookie, requireAuth), auth controller (register, login, logout, getMe, googleCallback), auth router mounted at /api/auth. Rate limiters patched to no-op in NODE_ENV=test. mongodb-memory-server binary pre-downloaded (~600 MB, one-time). 44 server + 2 client tests all passing, lint clean.
+Decisions: Rate limiters disabled in test env (node process env check) to prevent false 429s in fast-running test suites.
+Problems / blockers: mongodb-memory-server binary download took multiple attempts due to 120s hook timeout; fixed by pre-downloading outside Vitest.
+Next: Phase 3 — Resume model, PDF parsing (LangChain PDFLoader), LLM extraction (Groq + Gemini fallback), /resume/parse + /resume routes, resumeQuery builder, tests.

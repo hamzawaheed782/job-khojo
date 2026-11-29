@@ -2,8 +2,8 @@
 
 Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
-**Current phase:** Phase 1 complete → Phase 2 next
-**Last updated:** 2026-11-20
+**Current phase:** Phase 2 complete → Phase 3 next
+**Last updated:** 2026-11-29
 
 ## Phase 0: Setup
 - [x] 0.1 Monorepo scaffold (client Vite React JS, server Express)
@@ -19,11 +19,11 @@ Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]
 - [x] 1.4 helmet, CORS, rate limiting
 
 ## Phase 2: Auth
-- [ ] 2.1 User model
-- [ ] 2.2 Register and login (local)
-- [ ] 2.3 Google OAuth
-- [ ] 2.4 JWT cookie, `/auth/me`, logout
-- [ ] 2.5 Safe account merge rule and tests
+- [x] 2.1 User model (Mongoose schema, hashPassword, verifyPassword)
+- [x] 2.2 Register and login (local — bcrypt, zod validation)
+- [x] 2.3 Google OAuth (Passport.js GoogleStrategy)
+- [x] 2.4 JWT httpOnly cookie, `/auth/me`, logout
+- [x] 2.5 Safe account merge rule (D-007) and 15 tests
 
 ## Phase 3: Resume
 - [ ] 3.1 Resume model and zod schema

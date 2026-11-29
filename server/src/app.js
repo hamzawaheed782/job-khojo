@@ -3,8 +3,10 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { env } from './config/env.js';
+import './config/passport.js'; // register Passport strategies as a side effect
 import { errorHandler } from './middleware/errorHandler.js';
 import { defaultLimiter } from './middleware/rateLimiter.js';
+import authRouter from './routes/auth.js';
 
 const app = express();
 
@@ -34,8 +36,10 @@ app.use(defaultLimiter);
 
 // ---------------------------------------------------------------------------
 // Routes
-// (Auth, resume, jobs, applications, account routers added in later phases)
 // ---------------------------------------------------------------------------
+
+/** Auth router (register, login, logout, me, Google OAuth) */
+app.use('/api/auth', authRouter);
 
 /** Health check — no auth, no extra rate limit. */
 app.get('/api/health', (_req, res) => {

@@ -3,6 +3,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     environment: 'node',
+    // Allow up to 2 minutes for hooks — mongodb-memory-server downloads a binary on first run.
+    hookTimeout: 120_000,
+    testTimeout: 30_000,
     // Set all required env vars before any module is loaded so env.js validation passes
     env: {
       NODE_ENV: 'test',
