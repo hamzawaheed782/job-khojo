@@ -2,7 +2,7 @@
 
 Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
-**Current phase:** Phase 2 complete → Phase 3 next
+**Current phase:** Phase 3 complete → Phase 4 next (⚠️ blocked — needs API docs)
 **Last updated:** 2026-11-29
 
 ## Phase 0: Setup
@@ -26,12 +26,12 @@ Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]
 - [x] 2.5 Safe account merge rule (D-007) and 15 tests
 
 ## Phase 3: Resume
-- [ ] 3.1 Resume model and zod schema
-- [ ] 3.2 PDF to text (LangChain PDFLoader from memory)
-- [ ] 3.3 LLM structured extraction (Groq, Gemini fallback)
-- [ ] 3.4 `/resume/parse`, `/resume` save and get
-- [ ] 3.5 `resumeQuery` builder
-- [ ] 3.6 Tests with sample resume
+- [x] 3.1 Resume model and zod schema (Mongoose sub-schemas, pre-save normalization)
+- [x] 3.2 PDF to text (LangChain PDFLoader from memory buffer, never touches disk)
+- [x] 3.3 LLM structured extraction (Groq primary, Gemini fallback, zod-validated)
+- [x] 3.4 `/resume/parse`, `/resume` save and get (multer memory, upsert, 415/422 handling)
+- [x] 3.5 `resumeQuery` builder (PII-stripped, capped at 1500 chars)
+- [x] 3.6 Tests with mocked LLM/PDFLoader (21 tests — model normalization, routes, builder)
 
 ## Phase 4: Job ingestion [!] needs pasted API docs
 - [ ] 4.1 Provider modules (fixtures first)

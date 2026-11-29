@@ -7,6 +7,7 @@ import './config/passport.js'; // register Passport strategies as a side effect
 import { errorHandler } from './middleware/errorHandler.js';
 import { defaultLimiter } from './middleware/rateLimiter.js';
 import authRouter from './routes/auth.js';
+import resumeRouter from './routes/resume.js';
 
 const app = express();
 
@@ -40,6 +41,9 @@ app.use(defaultLimiter);
 
 /** Auth router (register, login, logout, me, Google OAuth) */
 app.use('/api/auth', authRouter);
+
+/** Resume router (parse, save, get) */
+app.use('/api/resume', resumeRouter);
 
 /** Health check — no auth, no extra rate limit. */
 app.get('/api/health', (_req, res) => {
