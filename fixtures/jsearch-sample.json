@@ -1,0 +1,34 @@
+[
+  {
+    "id": 944112763,
+    "job_title": "Full Stack Developer",
+    "url": "https://www.naukri.com/job-listings-123",
+    "date_posted": "2026-11-14",
+    "company": "TechCorp Solutions",
+    "source_url": "https://www.naukri.com/job-listings-123",
+    "final_url": "https://www.naukri.com/job-listings-123",
+    "location": "Lucknow",
+    "long_location": "Lucknow, Uttar Pradesh, India",
+    "short_location": "Lucknow",
+    "salary_string": "6-10 Lacs",
+    "employment_statuses": ["full_time"],
+    "description": "We need a full stack developer with 2+ years experience in React and Node.js.",
+    "country": "India"
+  },
+  {
+    "id": 944112764,
+    "job_title": "Backend Engineer",
+    "url": "https://www.linkedin.com/jobs/456",
+    "date_posted": "2026-11-15",
+    "company": "StartupXYZ",
+    "source_url": "https://www.linkedin.com/jobs/456",
+    "final_url": null,
+    "location": "Delhi",
+    "long_location": "New Delhi, Delhi, India",
+    "short_location": "Delhi",
+    "salary_string": null,
+    "employment_statuses": ["full_time"],
+    "description": "Backend engineer role in Delhi. Must know Python.",
+    "country": "India"
+  }
+]

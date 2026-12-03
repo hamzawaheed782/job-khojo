@@ -1,0 +1,34 @@
+[
+  {
+    "job_uid": "theirstack-uid-001",
+    "job_title": "Node.js Developer",
+    "employer_name": "CloudSoft Lucknow",
+    "job_employment_type": "Full-time",
+    "job_employment_types": ["FULLTIME"],
+    "job_apply_link": "https://cloudsoft.example.com/apply/nodejs",
+    "job_description": "Node.js developer role at CloudSoft in Lucknow. Work on microservices and REST APIs.",
+    "job_is_remote": false,
+    "job_posted_at_datetime_utc": "2026-11-14T10:00:00.000Z",
+    "job_location": "Lucknow, Uttar Pradesh, India",
+    "job_city": "Lucknow",
+    "job_state": "Uttar Pradesh",
+    "job_country": "IN",
+    "job_salary_string": null
+  },
+  {
+    "job_uid": "theirstack-uid-002",
+    "job_title": "DevOps Engineer",
+    "employer_name": "BangaloreTech",
+    "job_employment_type": "Full-time",
+    "job_employment_types": ["FULLTIME"],
+    "job_apply_link": "https://bangaloretech.example.com/apply/devops",
+    "job_description": "DevOps engineer in Bangalore. AWS and Kubernetes experience required.",
+    "job_is_remote": false,
+    "job_posted_at_datetime_utc": "2026-11-13T08:00:00.000Z",
+    "job_location": "Bangalore, Karnataka, India",
+    "job_city": "Bangalore",
+    "job_state": "Karnataka",
+    "job_country": "IN",
+    "job_salary_string": null
+  }
+]
