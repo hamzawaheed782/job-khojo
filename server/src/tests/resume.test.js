@@ -25,6 +25,13 @@ vi.mock('../services/llm/index.js', () => ({
   generateJson: vi.fn(),
 }));
 
+vi.mock('../services/matching.js', () => ({
+  queueMatching: vi.fn().mockResolvedValue({ matches: 0 }),
+  matchAllUsers: vi.fn().mockResolvedValue(undefined),
+  listUserMatches: vi.fn(),
+  getUserJob: vi.fn(),
+}));
+
 import app from '../app.js';
 import { User } from '../models/User.js';
 import { Resume } from '../models/Resume.js';

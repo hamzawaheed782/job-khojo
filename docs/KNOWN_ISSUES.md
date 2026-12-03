@@ -1,9 +1,9 @@
 # Known Issues and Open Items
 
 ## Open questions for the human
-- [ ] **Provider docs not yet provided** (blocks Phase 4). Paste into `docs/EXTERNAL_APIS.md`.
+- [x] **Provider response docs supplied** in `docs/EXTERNAL_APIS.md`.
 - [ ] Plan limits per provider; is "one query per day" per provider or total?
-- [ ] Which Pinecone embedding model was chosen, and its max input tokens (affects the resume query length)?
+- [ ] Confirm the max input tokens for the selected Pinecone model `llama-text-embed-v2` (affects the resume query length).
 - [ ] Confirm the safe-merge rule (D-007) and the re-seen-job rule (D-015).
 - [ ] Set `GEMINI_MODEL` to a current model id.
 - [ ] Approve the two extra status colors (error, success) or choose from the existing palette.
@@ -17,4 +17,5 @@
 - Single EC2 instance means the cron has no redundancy (catch-up on restart mitigates missed runs).
 
 ## Bugs
-(none yet)
+- [ ] Phase 4.7 startup catch-up is still missing: if the server starts after 07:00 IST and today's ingest has not run, it does not trigger a catch-up run.
+- [ ] Dependency install reports 9 npm audit advisories (4 moderate, 2 high, 3 critical); not assessed or remediated in this task.

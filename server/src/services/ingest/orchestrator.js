@@ -18,12 +18,15 @@
 
 import { Job } from '../../models/Job.js';
 import { IngestRun } from '../../models/IngestRun.js';
+import { Match } from '../../models/Match.js';
+import { Application } from '../../models/Application.js';
 import { upsertJobs, deleteJobs } from '../pinecone.js';
 import { normalizeJob } from './normalizer.js';
 import { fetchJSearch, normalizeJSearch } from './providers/jsearch.js';
 import { fetchSerpApi, normalizeSerpApi } from './providers/serpapi.js';
 import { fetchTheirStack, normalizeTheirStack } from './providers/theirstack.js';
 import { env } from '../../config/env.js';
+import { matchAllUsers } from '../matching.js';
 
 /** Simple lock — prevents concurrent ingest runs */
 let _running = false;
@@ -119,14 +122,11 @@ async function runCleanup() {
 
   const ids = expiredJobs.map(j => j._id.toString());
 
-  // Delete from Pinecone first, then Mongo
-  try {
-    await deleteJobs(ids);
-  } catch (err) {
-    console.error(`[ingest:cleanup] Pinecone delete error: ${err.message}`);
-  }
-
+  // Keep the Mongo jobs and their applications if vector deletion fails.
+  await deleteJobs(ids);
   await Job.deleteMany({ _id: { $in: expiredJobs.map(j => j._id) } });
+  await Match.deleteMany({ jobId: { $in: expiredJobs.map(j => j._id) } });
+  await Application.deleteMany({ jobId: { $in: expiredJobs.map(j => j._id) } });
   return ids.length;
 }
 
@@ -172,6 +172,7 @@ export async function runIngest() {
       perProvider.jsearch.kept + perProvider.serpapi.kept + perProvider.theirstack.kept;
 
     const expiredRemoved = await runCleanup();
+    await matchAllUsers();
 
     await IngestRun.updateOne(
       { _id: run._id },

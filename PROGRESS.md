@@ -2,8 +2,8 @@
 
 Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
-**Current phase:** Phase 3 complete → Phase 4 next (⚠️ blocked — needs API docs)
-**Last updated:** 2026-11-29
+**Current phase:** Phase 7 complete → Phase 8 next (Phase 4.7 startup catch-up remains open)
+**Last updated:** 2026-12-03
 
 ## Phase 0: Setup
 - [x] 0.1 Monorepo scaffold (client Vite React JS, server Express)
@@ -33,41 +33,41 @@ Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]
 - [x] 3.5 `resumeQuery` builder (PII-stripped, capped at 1500 chars)
 - [x] 3.6 Tests with mocked LLM/PDFLoader (21 tests — model normalization, routes, builder)
 
-## Phase 4: Job ingestion [!] needs pasted API docs
-- [ ] 4.1 Provider modules (fixtures first)
-- [ ] 4.2 Normalizer and dedupe
-- [ ] 4.3 Job model and indexes
-- [ ] 4.4 Pinecone service
-- [ ] 4.5 Cleanup service and cascade
-- [ ] 4.6 Ingestion orchestration and IngestRun
-- [ ] 4.7 Scheduler (07:00 IST), catch-up, lock
-- [ ] 4.8 Guarded manual trigger
+## Phase 4: Job ingestion [~] provider docs supplied; startup catch-up remains
+- [x] 4.1 Provider modules (fixtures first)
+- [x] 4.2 Normalizer and dedupe
+- [x] 4.3 Job model and indexes
+- [x] 4.4 Pinecone service
+- [x] 4.5 Cleanup service and cascade
+- [x] 4.6 Ingestion orchestration and IngestRun
+- [~] 4.7 Scheduler (07:00 IST), catch-up, lock (startup catch-up remains)
+- [x] 4.8 Guarded manual trigger
 
 ## Phase 5: Matching
-- [ ] 5.1 Pinecone search
-- [ ] 5.2 LLM scoring and validation
-- [ ] 5.3 Description generation and cache
-- [ ] 5.4 Match persistence and status
-- [ ] 5.5 Triggers (resume save, after ingest)
+- [x] 5.1 Pinecone search
+- [x] 5.2 LLM scoring and validation
+- [x] 5.3 Description generation and cache
+- [x] 5.4 Match persistence and status
+- [x] 5.5 Triggers (resume save, after ingest)
 
 ## Phase 6: Applications and account
-- [ ] 6.1 Applied mark/unmark and filters
-- [ ] 6.2 Export JSON
-- [ ] 6.3 Delete account with cascade
+- [x] 6.1 Applied mark/unmark and filters
+- [x] 6.2 Export JSON
+- [x] 6.3 Delete account with cascade
 
 ## Phase 7A: Frontend foundation and onboarding
-- [ ] 7A.1 Tailwind tokens and base components
-- [ ] 7A.2 Login and register pages
-- [ ] 7A.3 Onboarding choice, upload, manual form
-- [ ] 7A.4 Review step and links step
+- [x] 7A.1 Tailwind tokens and base components
+- [x] 7A.2 Login and register pages
+- [x] 7A.3 Onboarding choice, upload, manual form
+- [x] 7A.4 Review step and links step
 
 ## Phase 7B: Frontend jobs experience
-- [ ] 7B.1 Jobs page two-pane
-- [ ] 7B.2 MatchRing and job detail
-- [ ] 7B.3 Applied checkbox and filter
-- [ ] 7B.4 Account menu (edit resume, export, delete, logout)
-- [ ] 7B.5 Loading, empty, error states
-- [ ] 7B.6 Responsive layout and animations
+- [x] 7B.1 Jobs page two-pane
+- [x] 7B.2 MatchRing and job detail
+- [x] 7B.3 Applied checkbox and filter
+- [x] 7B.4 Account menu (edit resume, export, delete, logout)
+- [x] 7B.5 Loading, empty, error states
+- [x] 7B.6 Responsive layout and animations
 
 ## Phase 8: Hardening and deploy
 - [ ] 8.1 Security review

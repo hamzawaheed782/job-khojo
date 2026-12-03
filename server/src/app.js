@@ -9,6 +9,9 @@ import { defaultLimiter } from './middleware/rateLimiter.js';
 import authRouter from './routes/auth.js';
 import resumeRouter from './routes/resume.js';
 import ingestRouter from './routes/ingest.js';
+import jobsRouter from './routes/jobs.js';
+import applicationsRouter from './routes/applications.js';
+import accountRouter from './routes/account.js';
 
 const app = express();
 
@@ -45,6 +48,15 @@ app.use('/api/auth', authRouter);
 
 /** Resume router (parse, save, get) */
 app.use('/api/resume', resumeRouter);
+
+/** Matched jobs and job details */
+app.use('/api/jobs', jobsRouter);
+
+/** Applied job tracking */
+app.use('/api/applications', applicationsRouter);
+
+/** Account export and deletion */
+app.use('/api/account', accountRouter);
 
 /** Ingest trigger (internal key guarded) */
 app.use('/api/ingest', ingestRouter);
