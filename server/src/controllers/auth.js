@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { User } from '../models/User.js';
+import { Resume } from '../models/Resume.js';
 import { AppError } from '../utils/AppError.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { signAndSetCookie, clearCookie } from '../middleware/auth.js';
@@ -97,10 +98,10 @@ export async function getMe(req, res, next) {
     const user = await User.findById(req.user.id).select('-passwordHash -googleId');
     if (!user) return next(new AppError(404, 'NOT_FOUND', 'User not found'));
 
-    // A resume exists check is a placeholder until the Resume model is added in Phase 3.
+    const hasResume = Boolean(await Resume.exists({ userId: user._id }));
     return sendSuccess(res, {
       user: { id: user._id, name: user.name, email: user.email },
-      hasResume: false, // updated in Phase 3
+      hasResume,
       onboardingStatus: user.onboardingStatus,
       matchStatus: user.matchStatus,
     });

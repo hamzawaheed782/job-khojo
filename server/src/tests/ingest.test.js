@@ -13,6 +13,9 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vites
 import supertest from 'supertest';
 import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
+import { Application } from '../models/Application.js';
+import { Match } from '../models/Match.js';
+import { User } from '../models/User.js';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
@@ -66,7 +69,7 @@ import { normalizeJSearch } from '../services/ingest/providers/jsearch.js';
 import { normalizeSerpApi } from '../services/ingest/providers/serpapi.js';
 import { normalizeTheirStack } from '../services/ingest/providers/theirstack.js';
 import { runIngest, _resetLock } from '../services/ingest/orchestrator.js';
-import { upsertJobs } from '../services/pinecone.js';
+import { deleteJobs, upsertJobs } from '../services/pinecone.js';
 import { fetchJSearch } from '../services/ingest/providers/jsearch.js';
 import { fetchSerpApi } from '../services/ingest/providers/serpapi.js';
 import { fetchTheirStack } from '../services/ingest/providers/theirstack.js';
@@ -98,7 +101,12 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  await Job.deleteMany({});
+  await Promise.all([
+    Job.deleteMany({}),
+    Match.deleteMany({}),
+    Application.deleteMany({}),
+    User.deleteMany({}),
+  ]);
   _resetLock();
   vi.clearAllMocks();
   // Default: all fetchers return fixture data
@@ -292,6 +300,29 @@ describe('runIngest orchestrator', () => {
     // Immediately try another run
     await expect(runIngest()).rejects.toThrow('already in progress');
     await p1; // let first finish
+  });
+
+  it('removes expired jobs, matches, and applications after deleting their vectors', async () => {
+    const user = await User.create({ email: 'expired@example.com', onboardingStatus: 'new' });
+    const expiredJob = await Job.create({
+      provider: 'jsearch',
+      providerJobId: 'expired-job',
+      sources: ['jsearch'],
+      dedupeKey: buildDedupeKey('Expired Co', 'Engineer', 'Lucknow'),
+      title: 'Engineer',
+      company: 'Expired Co',
+      applyLink: 'https://example.com/apply',
+      expiresAt: new Date(Date.now() - 60_000),
+    });
+    await Match.create({ userId: user._id, jobId: expiredJob._id, matchPercent: 70 });
+    await Application.create({ userId: user._id, jobId: expiredJob._id });
+
+    await runIngest();
+
+    expect(deleteJobs).toHaveBeenCalledWith([expiredJob.id]);
+    expect(await Job.exists({ _id: expiredJob._id })).toBeNull();
+    expect(await Match.exists({ jobId: expiredJob._id })).toBeNull();
+    expect(await Application.exists({ jobId: expiredJob._id })).toBeNull();
   });
 });
 

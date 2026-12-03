@@ -16,6 +16,7 @@ import { parseResumePdf } from '../services/resumeParser.js';
 import { buildResumeQuery } from '../services/resumeQuery.js';
 import { sendSuccess, sendError } from '../utils/apiResponse.js';
 import { AppError } from '../utils/AppError.js';
+import { queueMatching } from '../services/matching.js';
 
 // ---------------------------------------------------------------------------
 // Multer — memory storage, PDF only, 5 MB max
@@ -221,8 +222,7 @@ export async function saveResume(req, res, next) {
       matchStatus: 'pending',
     });
 
-    // TODO Phase 5: trigger matching pipeline async here
-    //   matchingQueue.add({ userId, resumeQuery });
+    void queueMatching(userId);
 
     return sendSuccess(res, { resume: resumeDoc });
   } catch (err) {

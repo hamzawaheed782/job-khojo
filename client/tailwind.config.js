@@ -5,13 +5,13 @@ export default {
     extend: {
       colors: {
         // Design system tokens — see docs/DESIGN_SYSTEM.md
-        primary: '#086582',
-        secondary: '#A8C9D5',
-        'bg-alt': '#F4F9FC',
-        muted: '#858585',
-        border: '#E1E6EA',
-        error: '#B42318',
-        success: '#067647',
+        primary: 'var(--color-primary)',
+        secondary: 'var(--color-secondary)',
+        'bg-alt': 'var(--color-bg-alt)',
+        muted: 'var(--color-text-muted)',
+        border: 'var(--color-border)',
+        error: 'var(--color-error)',
+        success: 'var(--color-success)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', 'sans-serif'],

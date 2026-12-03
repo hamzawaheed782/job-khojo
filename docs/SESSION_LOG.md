@@ -32,3 +32,10 @@ Done: Resume Mongoose model (personalInfo + skills + experience + education + pr
 Decisions: Use plain vi.mock factory (no importActual) for LangChain-dependent modules in tests to avoid Vite SSR module registry corruption.
 Problems / blockers: Phase 4 blocked — requires provider API docs pasted into docs/EXTERNAL_APIS.md.
 Next: Phase 4 — Job ingestion (after human pastes API docs).
+
+## 2026-12-03 | Session 5
+Goal: Implement Phase 6 and Phase 7; include the minimum Phase 5 backend prerequisite approved by the owner.
+Done: Matching/search/description persistence and triggers; application and account APIs; auth, onboarding, resume review, responsive jobs/detail and account UI. Added integration and UI tests.
+Decisions (ids): Phase 5 prerequisite included with owner approval; no new architecture decisions.
+Problems / blockers: Phase 4.7 startup catch-up remains open. npm reports 9 audit advisories (4 moderate, 2 high, 3 critical).
+Next: Implement Phase 4.7 catch-up, then continue Phase 8 hardening.
