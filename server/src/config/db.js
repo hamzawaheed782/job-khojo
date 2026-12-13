@@ -1,3 +1,5 @@
+import dns from "dns";
+dns.setServers(['0.0.0.0','8.8.8.8']);
 import mongoose from 'mongoose';
 import { env } from './env.js';
 
