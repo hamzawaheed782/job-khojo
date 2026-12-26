@@ -175,4 +175,4 @@ resumeSchema.pre('save', function (next) {
   next();
 });
 
-export const Resume = mongoose.model('Resume', resumeSchema);
+export const Resume = mongoose.model('resume_collections', resumeSchema);

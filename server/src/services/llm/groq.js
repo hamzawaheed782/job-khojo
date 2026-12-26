@@ -28,12 +28,14 @@ function getGroqClient() {
  * @throws {Error} if all retries are exhausted or response is not valid JSON
  */
 export async function callGroq(systemPrompt, userPrompt) {
+  console.log('[llm:groq] call started');
   const client = getGroqClient();
   let lastError;
 
   for (let attempt = 0; attempt <= LLM_MAX_RETRIES; attempt++) {
     try {
       if (attempt > 0) {
+        console.log('[llm:groq] retrying after backoff', { attempt });
         // Exponential backoff: 1s, 2s, 4s…
         await new Promise(r => setTimeout(r, 1000 * 2 ** (attempt - 1)));
       }
@@ -43,6 +45,7 @@ export async function callGroq(systemPrompt, userPrompt) {
         { role: 'user', content: userPrompt },
       ]);
 
+      console.log('[llm:groq] response received; parsing JSON');
       const text = response.content?.trim() ?? '';
 
       // Strip markdown code fences if present
@@ -50,6 +53,11 @@ export async function callGroq(systemPrompt, userPrompt) {
       return JSON.parse(json);
     } catch (err) {
       lastError = err;
+      console.log('[llm:groq] attempt failed', {
+        attempt,
+        errorName: err?.name,
+        status: err?.status ?? err?.response?.status ?? null,
+      });
 
       // Only retry on rate-limit (429) or server errors (5xx)
       const status = err?.status ?? err?.response?.status;

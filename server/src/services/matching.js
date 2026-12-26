@@ -89,6 +89,7 @@ function buildDescriptionPrompt(jobs) {
 }
 
 async function cacheDescriptions(jobs) {
+  console.log('[matching:descriptions] caching started', { jobsConsidered: jobs.length });
   const claimed = [];
   const waiting = [];
   for (const job of jobs.filter(candidate => !candidate.aiDescription)) {
@@ -110,16 +111,23 @@ async function cacheDescriptions(jobs) {
     claimed.push({ job, id, promise, resolve, reject });
   }
 
+  console.log('[matching:descriptions] jobs claimed for generation', {
+    claimed: claimed.length,
+    waiting: waiting.length,
+  });
+
   try {
     for (let index = 0; index < claimed.length; index += JOB_DESC_BATCH_SIZE) {
       const batch = claimed.slice(index, index + JOB_DESC_BATCH_SIZE);
       const batchJobs = batch.map(item => item.job);
+      console.log('[matching:descriptions] LLM batch started', { batchSize: batchJobs.length });
       const { data } = await generateJson({
         systemPrompt: descriptionSystemPrompt,
         userPrompt: buildDescriptionPrompt(batchJobs),
         schema: descriptionSchema,
         task: 'job_description',
       });
+      console.log('[matching:descriptions] LLM batch completed', { batchSize: batchJobs.length });
 
       const knownIds = new Set(batch.map(item => item.id));
       const descriptions = new Map(
@@ -138,11 +146,19 @@ async function cacheDescriptions(jobs) {
           )
         )
       );
+      console.log('[matching:descriptions] MongoDB description update completed', {
+        batchSize: batch.length,
+      });
     }
 
     claimed.forEach(item => item.resolve());
     await Promise.all(waiting);
+    console.log('[matching:descriptions] caching completed');
   } catch (error) {
+    console.log('[matching:descriptions] caching failed', {
+      errorName: error?.name,
+      errorCode: error?.code ?? null,
+    });
     claimed.forEach(item => item.reject(error));
     throw error;
   } finally {
@@ -153,18 +169,24 @@ async function cacheDescriptions(jobs) {
 }
 
 async function performMatching(userId) {
+  console.log('[matching] run started');
   await User.findByIdAndUpdate(userId, { matchStatus: 'pending' });
   const resume = await Resume.findOne({ userId }).lean();
   if (!resume) {
+    console.log('[matching] no resume found; existing matches cleared');
     await Match.deleteMany({ userId });
     await User.findByIdAndUpdate(userId, { matchStatus: 'ready', lastMatchedAt: new Date() });
     return { matches: 0 };
   }
 
+  console.log('[matching] Pinecone job search started');
   const hits = await searchJobs(resume.resumeQuery, env.MATCH_TOP_K);
+  console.log('[matching] Pinecone job search completed', { hits: hits.length });
   const hitById = new Map(hits.map(hit => [hit.id, hit.score]));
   const jobs = await Job.find({ _id: { $in: hits.map(hit => hit.id) } }).lean();
+  console.log('[matching] live job details fetched', { count: jobs.length });
   if (!jobs.length) {
+    console.log('[matching] no live jobs for the search hits; matches cleared');
     await Match.deleteMany({ userId });
     await User.findByIdAndUpdate(userId, { matchStatus: 'ready', lastMatchedAt: new Date() });
     return { matches: 0 };
@@ -175,11 +197,16 @@ async function performMatching(userId) {
     id: job._id.toString(),
     similarityScore: hitById.get(job._id.toString()) ?? 0,
   }));
+  console.log('[matching] LLM scoring started', { candidates: candidates.length });
   const { data, provider } = await generateJson({
     systemPrompt: scoreSystemPrompt,
     userPrompt: buildScoringPrompt(resume.resumeQuery, candidates),
     schema: scoreSchema,
     task: 'match_score',
+  });
+  console.log('[matching] LLM scoring completed', {
+    provider,
+    scored: data.results?.length ?? 0,
   });
 
   const candidatesById = new Map(candidates.map(job => [job.id, job]));
@@ -206,21 +233,31 @@ async function performMatching(userId) {
     });
   }
 
+  console.log('[matching] threshold filter applied', {
+    kept: matches.length,
+    minPercent: env.MATCH_MIN_PERCENT,
+  });
+
   const matchedJobs = matches.map(match => candidatesById.get(match.jobId.toString()));
   await cacheDescriptions(matchedJobs);
 
   await Match.deleteMany({ userId });
   if (matches.length) await Match.insertMany(matches);
+  console.log('[matching] matches persisted', { count: matches.length });
   await User.findByIdAndUpdate(userId, { matchStatus: 'ready', lastMatchedAt: new Date() });
+  console.log('[matching] run completed', { matches: matches.length });
   return { matches: matches.length };
 }
 
 export function queueMatching(userId) {
   const key = userId.toString();
   if (matchingQueue.has(key)) {
+    console.log('[matching] run already queued; marked to run again after the current one');
     matchingAgain.add(key);
     return matchingQueue.get(key);
   }
+
+  console.log('[matching] run queued');
 
   const promise = (async () => {
     let result;
@@ -250,6 +287,7 @@ export function queueMatching(userId) {
 
 export async function matchAllUsers() {
   const users = await User.find({ onboardingStatus: 'complete' }, '_id').lean();
+  console.log('[matching] matching all users started', { userCount: users.length });
   let next = 0;
   const workers = Array.from({ length: Math.min(2, users.length) }, async () => {
     while (next < users.length) {
@@ -259,17 +297,24 @@ export async function matchAllUsers() {
     }
   });
   await Promise.all(workers);
+  console.log('[matching] matching all users completed');
 }
 
 export async function listUserMatches(userId, filter) {
+  console.log('[matching:list] loading matches', { filter });
   const user = await User.findById(userId, 'matchStatus').lean();
-  if (!user) return null;
+  if (!user) {
+    console.log('[matching:list] user record not found');
+    return null;
+  }
 
   const matches = await Match.find({ userId })
     .sort({ matchPercent: -1, computedAt: -1 })
     .populate({ path: 'jobId', select: 'title company location expiresAt' })
     .lean();
+  console.log('[matching:list] stored matches loaded', { count: matches.length });
   const liveMatches = matches.filter(match => match.jobId && match.jobId.expiresAt > new Date());
+  console.log('[matching:list] live jobs selected', { count: liveMatches.length });
   const applications = await Application.find(
     { userId, jobId: { $in: liveMatches.map(match => match.jobId._id) } },
     'jobId'
@@ -286,6 +331,12 @@ export async function listUserMatches(userId, filter) {
     }))
     .filter(match => filter === 'all' || (filter === 'applied' ? match.applied : !match.applied));
 
+  console.log('[matching:list] response prepared', {
+    status: user.matchStatus,
+    filter,
+    liveCount: liveMatches.length,
+    visibleCount: filtered.length,
+  });
   return { status: user.matchStatus, matches: filtered };
 }
 

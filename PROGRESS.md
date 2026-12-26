@@ -3,7 +3,7 @@
 Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` blocked.
 
 **Current phase:** Phase 7 complete → Phase 8 next (Phase 4.7 startup catch-up remains open)
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-26
 
 ## Phase 0: Setup
 - [x] 0.1 Monorepo scaffold (client Vite React JS, server Express)
@@ -37,14 +37,15 @@ Update after every task. Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]
 - [x] 4.1 Provider modules (fixtures first)
 - [x] 4.2 Normalizer and dedupe
 - [x] 4.3 Job model and indexes
-- [x] 4.4 Pinecone service
+- [x] 4.4 Pinecone Documents API service (integrated-embedding upsert/search/delete)
 - [x] 4.5 Cleanup service and cascade
 - [x] 4.6 Ingestion orchestration and IngestRun
 - [~] 4.7 Scheduler (07:00 IST), catch-up, lock (startup catch-up remains)
 - [x] 4.8 Guarded manual trigger
+- [x] 4.9 Mongo-to-Pinecone reindex script (dry-run by default)
 
 ## Phase 5: Matching
-- [x] 5.1 Pinecone search
+- [x] 5.1 Pinecone Documents API semantic search
 - [x] 5.2 LLM scoring and validation
 - [x] 5.3 Description generation and cache
 - [x] 5.4 Match persistence and status

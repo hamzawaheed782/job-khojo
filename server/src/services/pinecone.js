@@ -1,11 +1,11 @@
 /**
  * services/pinecone.js
- * Pinecone integrated-embedding service (SDK v9).
+ * Pinecone document-index service (SDK v9).
  *
- * Uses Pinecone's inference-based text records:
- *   - upsertRecords({ id, chunk_text, title }) — Pinecone creates the embedding
- *   - searchRecords(query, { topK }) — text query, returns scored matches
- *   - deleteMany(ids) — delete by _id
+ * Uses the Documents API with integrated embeddings:
+ *   - documents.upsert({ documents }) — Pinecone creates the embedding
+ *   - documents.search({ scoreBy: [{ type: 'embed', ... }] })
+ *   - documents.delete({ ids })
  *
  * Index: env.PINECONE_INDEX_NAME  (e.g. "lucknow-jobs")
  * Namespace: env.PINECONE_NAMESPACE  (e.g. "jobs")
@@ -30,52 +30,62 @@ function getIndex() {
 }
 
 /**
- * Upsert job records into Pinecone (integrated embeddings).
+ * Upsert job documents into Pinecone (integrated embeddings).
  * Splits into batches of PINECONE_UPSERT_BATCH_SIZE.
  *
- * @param {Array<{ _id: string, title: string, description: string }>} jobs
+ * @param {Array<{ _id: string, title?: string, description: string }>} jobs
  */
 export async function upsertJobs(jobs) {
   if (!jobs.length) return;
   const idx = getIndex();
 
-  const records = jobs.map(job => ({
-    _id: job._id,
-    chunk_text: `${job.title}. ${job.description.slice(0, JOB_DESC_MAX_CHARS_FOR_PINECONE)}`,
-    title: job.title,
-  }));
+  const documents = jobs.map(job => {
+    const description = job.description.slice(0, JOB_DESC_MAX_CHARS_FOR_PINECONE);
+    return {
+      _id: job._id,
+      job_description: job.title ? `${job.title}. ${description}` : description,
+    };
+  });
 
-  // Batch upserts
-  for (let i = 0; i < records.length; i += PINECONE_UPSERT_BATCH_SIZE) {
-    const batch = records.slice(i, i + PINECONE_UPSERT_BATCH_SIZE);
-    await idx.upsertRecords(batch);
+  // Batch document upserts to stay within Pinecone's integrated-embedding limit.
+  for (let i = 0; i < documents.length; i += PINECONE_UPSERT_BATCH_SIZE) {
+    const batch = documents.slice(i, i + PINECONE_UPSERT_BATCH_SIZE);
+    await idx.documents.upsert({ documents: batch });
   }
 }
 
 /**
- * Search Pinecone for jobs similar to a resume query string.
+ * Search Pinecone for jobs similar to a resume query string using the
+ * document index's embedded job_description field.
  *
  * @param {string} query - Plain text resume query (from resumeQuery builder)
  * @param {number} topK  - Number of results to return
  * @returns {Promise<Array<{ id: string, score: number }>>}
  */
 export async function searchJobs(query, topK = 20) {
+  console.log('[pinecone:search] job search started', { topK });
   const idx = getIndex();
-  const result = await idx.searchRecords(query, { topK });
-  return (result.result?.hits ?? []).map(hit => ({
+  const result = await idx.documents.search({
+    topK,
+    scoreBy: [{ type: 'embed', fields: ['job_description'], query }],
+  });
+
+  console.log('[pinecone:search] job search completed', {
+    hits: result.matches?.length ?? 0,
+  });
+  return (result.matches ?? []).map(hit => ({
     id: hit._id,
     score: hit._score,
   }));
 }
 
 /**
- * Delete job vectors from Pinecone by their Mongo _id strings.
+ * Delete job documents from Pinecone by their Mongo _id strings.
  *
  * @param {string[]} ids - Mongo _id strings
  */
 export async function deleteJobs(ids) {
   if (!ids.length) return;
   const idx = getIndex();
-  // v9 SDK: deleteMany accepts an array of ids
-  await idx.deleteMany(ids);
+  await idx.documents.delete({ ids });
 }

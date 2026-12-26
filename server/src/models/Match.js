@@ -17,4 +17,4 @@ const matchSchema = new mongoose.Schema(
 
 matchSchema.index({ userId: 1, jobId: 1 }, { unique: true });
 
-export const Match = mongoose.model('Match', matchSchema);
+export const Match = mongoose.model('matches', matchSchema);

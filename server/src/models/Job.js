@@ -93,4 +93,4 @@ export function isLucknowJob(location) {
   return (location || '').toLowerCase().includes(JOB_LOCATION_KEYWORD);
 }
 
-export const Job = mongoose.model('Job', jobSchema);
+export const Job = mongoose.model('Job', jobSchema,'jobs_collections');

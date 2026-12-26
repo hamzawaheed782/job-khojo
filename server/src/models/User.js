@@ -70,4 +70,4 @@ userSchema.statics.hashPassword = function (plaintext) {
   return bcrypt.hash(plaintext, BCRYPT_ROUNDS);
 };
 
-export const User = mongoose.model('User', userSchema);
+export const User = mongoose.model('users', userSchema);

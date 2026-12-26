@@ -18,6 +18,7 @@ const router = Router();
 function requireInternalKey(req, res, next) {
   const key = req.headers['x-internal-key'];
   if (!key || key !== env.INTERNAL_API_KEY) {
+    console.log('[ingest:route] trigger rejected; missing or invalid internal key');
     return sendError(res, 401, 'UNAUTHORIZED', 'Invalid or missing internal API key');
   }
   next();
@@ -30,9 +31,15 @@ function requireInternalKey(req, res, next) {
  */
 router.post('/trigger', requireInternalKey, async (req, res, next) => {
   try {
+    console.log('[ingest:route] trigger accepted');
     const run = await runIngest();
+    console.log('[ingest:route] run completed');
     return sendSuccess(res, { run });
   } catch (err) {
+    console.log('[ingest:route] run failed', {
+      errorName: err?.name,
+      errorCode: err?.code ?? null,
+    });
     if (
       err.message.includes('disabled') ||
       err.message.includes('already in progress')

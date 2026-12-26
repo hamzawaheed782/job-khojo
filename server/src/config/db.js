@@ -9,8 +9,10 @@ import { env } from './env.js';
  */
 export async function connectDB() {
   try {
-    await mongoose.connect(env.MONGODB_URI);
-    console.log('✅ MongoDB connected');
+    await mongoose.connect(env.MONGODB_URI, {
+      dbName: 'job-khojo_database'
+    });
+    console.log(`✅ MongoDB connected to database: ${mongoose.connection.name}`);
   } catch (err) {
     throw new Error(`MongoDB connection failed: ${err.message}`);
   }

@@ -40,4 +40,4 @@ const ingestRunSchema = new Schema(
   { timestamps: true }
 );
 
-export const IngestRun = mongoose.model('IngestRun', ingestRunSchema);
+export const IngestRun = mongoose.model('ingestruns', ingestRunSchema);

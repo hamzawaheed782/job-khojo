@@ -25,10 +25,11 @@ Every provider must map to: `providerJobId, title, company, location, employment
 
 ## Pinecone (integrated embeddings)
 - Index `lucknow-jobs` (host URL in `PINECONE_INDEX_HOST`), namespace `jobs`.
-- We send **text**; Pinecone creates the embeddings. Use the current Pinecone Node SDK's text-record upsert and text search methods (names have changed between SDK versions: check the installed version's docs before coding).
+- The index uses a document schema with integrated embeddings. Use the Documents API through `index.documents`; do not call legacy `upsertRecords`, `searchRecords`, or vector delete methods on this index.
+- Upsert with `documents.upsert({ documents })`, semantic search with `documents.search({ topK, scoreBy: [{ type: 'embed', fields: ['job_description'], query }] })`, and cleanup with `documents.delete({ ids })`.
+- The `job_description` schema field must declare `embed`. Documents use the Mongo job `_id` as Pinecone `_id`; do not use provider IDs for this field. The Node SDK must support the Documents API and API version `2026-07` or later (integrated embedding on document indexes requires Node SDK 9.1.0 or later).
 - Check the embedding model's **max input tokens** (some models allow only 512). The resume query and job text must be trimmed to fit. Record the model in `docs/DECISIONS.md`.
-- Upsert records in batches (integrated-embedding upserts have a small per-request record limit, around 96; verify).
-- Delete by ids during cleanup.
+- Upsert documents in batches of at most 96 for integrated-embedding indexes. To rebuild IDs from Mongo, run `node server/mongo_to_pinecone.js` for a count-only dry run, then `node server/mongo_to_pinecone.js --execute` to perform billed Pinecone embedding/upserts. This only upserts current Mongo jobs; it does not remove stale Pinecone documents.
 
 ## Groq and Gemini
 - Groq primary: model from `GROQ_MODEL` (the sample resume was parsed with `openai/gpt-oss-120b`). Gemini fallback: model from `GEMINI_MODEL` (human sets a current model id).
@@ -37,7 +38,110 @@ Every provider must map to: `providerJobId, title, company, location, employment
 
 ## Pasted docs
 ### JSearch
-sample json resopnse->
+sample json response (JSearch /search via RapidAPI; fields verified against the official docs)->
+{
+    "job_id": "RDE3MVcwSlVGUGJCYnVoR0FBQUFBQT09OkVzc0JDb3dCUVVSRVlsZGxXV0oyUnpKUU1GOXRWbUpaT0d4dldqTnZVVWt0U1dGVFlURkhjMVJXYnpCMFJGb3pXa05SU3kxdlpXRTJNRFpSVkRWeFpERlpTbEUyWWpjeFYyMVRNRmRzTUV0cmIyUlJiRGhEV1RSbVZuSnpjRlZyTkZWc1RYVTRkRU4yWjJkbkxYYzVTMHhJTFZnMk0ycEZMV3BqUjJJeFpHWkVNa3RHZGtWMFdGQjRiemhQWDFNM2FXTVNGblJCVERCaGNsTlhTVkJYT0RGelVWQnhVQzA1VTFFYUlrRklUakJGTjBoblVHMU1Zbkk1ZEVoV1NGOTVUa2QzVTBKblpteFVNM0ZNY0djOjc3ODNjMmI5",
+    "job_title": "Sales and Marketing Director",
+    "employer_name": "Lucknow Motherland Developers LLP",
+    "employer_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_2v5VAuFCztoY0ZXSTw7TqwOM_DNPWt0u-UJ4&s=0",
+    "employer_website": null,
+    "job_publisher": "Apna Jobs",
+    "job_employment_type": "Full-time",
+    "job_employment_types": [
+      "FULLTIME"
+    ],
+    "job_apply_link": "https://apna.co/job/lucknow/sales-and-marketing-director-804240343",
+    "job_apply_is_direct": false,
+    "apply_options": [
+      {
+        "apply_link": "https://apna.co/job/lucknow/sales-and-marketing-director-804240343",
+        "is_direct": false,
+        "publisher": "Apna Jobs"
+      }
+    ],
+    "job_description": "Sales and Marketing Director job opportunity.",
+    "job_is_remote": false,
+    "job_posted_at": "11 hours ago",
+    "job_posted_at_timestamp": 1794333600,
+    "job_posted_at_datetime_utc": "2026-11-10T18:00:00.000Z",
+    "job_location": "Lucknow, Uttar Pradesh, India",
+    "job_city": "Lucknow",
+    "job_state": "Uttar Pradesh",
+    "job_country": "IN",
+    "job_latitude": 26.8466937,
+    "job_longitude": 80.94616599999999,
+    "job_benefits": null,
+    "job_benefits_strings": null,
+    "job_google_link": "https://www.google.com/search?q=jobs&gl=india&hl=en&udm=8#vhid=vt%3D20/docid%3DD171W0JUFPbBbuhGAAAAAA%3D%3D&vssid=jobs-detail-viewer",
+    "job_salary": null,
+    "job_salary_string": null,
+    "job_min_salary": null,
+    "job_max_salary": null,
+    "job_salary_period": null,
+    "job_highlights": {},
+    "job_onet_soc": null,
+    "job_onet_job_zone": null,
+    "employer_reviews": null,
+    "job_uid": "D171W0JUFPbBbuhGAAAAAA=="
+}
+### SerpAPI (Google Jobs)
+json response->
+{
+    "title": "Full Stack Engineer",
+    "company_name": "Bharti HR",
+    "location": "Lucknow, Uttar Pradesh",
+    "via": "Bharti HR",
+    "share_link": "https://www.google.co.in/search?ibp=htl;jobs&q=IT+Full+Stack+Engineer+jobs+in+Lucknow&htidocid=YujkEE_ycWZNZN43AAAAAA%3D%3D&hl=en-IN&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXLPQrCQBBAYWw9gtWAnYSsCDbaCf4UFqJYh8k67K5Zd8LOBFN6BMEbehJj84oP3vg9Ghe7Lka4KNoGtsmFRJTh-_rAnWsQwmw9cII9s4s0WXvVVlbGiMTSiaIGW1p-GE5Uc2-GSf6pxGOmNqJStVjO-7JNbjbdDKgBDmcICY6dbRI_C7iqYoZTxhuJ_wFCP59dkwAAAA&shmds=v1_Ac3VAozqje9tO04hDZ4oXSSkP-yF7cusAclHITJ8f1tgR9lW7w&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=IT+Full+Stack+Engineer+jobs+in+Lucknow&htidocid=YujkEE_ycWZNZN43AAAAAA%3D%3D",
+    "thumbnail": "https://serpapi.com/searches/6aff12c17d1a1375d94df936/images/1DBaLyjMhbwJigJq6Hm3mFAQMckMEg7VSA4AKr2eUDc.jpg",
+    "extensions": [
+      "₹14L–₹20L a year",
+      "Full–time"
+    ],
+    "detected_extensions": {
+      "salary": "₹14L–₹20L a year",
+      "schedule_type": "Full–time"
+    },
+    "source_link": "https://bhartihr.com/job-details/fulltime-full-stack-engineer-net-core-reactangular-sql-lucknow-1",
+    "job_title": "Full Stack Engineer",
+    "description": "Elite Digital Technologies is seeking an experienced Full Stack Engineer for a full-time on-site role in Lucknow. The candidate will be responsible for developing and maintaining both front-end and back-end components of web applications, collaborating closely with the product and design teams to deliver scalable and efficient solutions.\n\nKey ResponsibilitiesDesign, develop, and maintain front-end and back-end web applications.Build and consume REST APIs (GET, PUT, POST), ensuring seamless data integration.Create APIs that can be consumed by other developers and systems.Work on database design, schema creation, stored procedures, query optimization, and SQL script writing.Ensure application scalability, performance, and security.Collaborate with cross-functional teams for technical solutions and deployments.Engage in advanced technology areas such as Generative AI, Conversational AI, Azure, Cosmos DB, and Microsoft Bot Framework.Required Skills & ExperienceStrong experience in .NET, C#, .NET Core Web APIs (or any server-side platform).Proficiency with jQuery, Bootstrap, and modern JavaScript frameworks (React / Angular).Solid understanding of SQL Server or equivalent relational databases.Ability to design normalized databases and write optimized queries.Strong knowledge of consuming and integrating REST APIs.Good problem-solving and analytical skills.Exposure to cloud platforms (Azure preferred) and willingness to work on next-gen AI-driven projects.Good to HaveHands-on experience with Cosmos DB, Microsoft Bot Framework, and AI-related projects.Knowledge of modern DevOps practices and CI/CD pipelines.Ability to work in fast-paced and innovative environments.Why Join Us?Work with a forward-thinking digital team.Opportunity to upskill in AI, Azure, and modern cloud technologies.Competitive salary and growth-driven career path.How to ApplyEmail your updated CV to info@bhartihr.com or call/WhatsApp 9984703333, 8188998866, 8188998899.\n\nOffice: Sahara Shopping Centre, First Floor, Office No. 293 & 294, Near Lekhraj Market Metro Station, Gate No. 3, Lucknow, Uttar Pradesh\n\nBharti HR never charges candidates any fee for a job.Helpful career resources\n\nNational Career Service (NCS) – Government of India job & career portalMinistry of Labour & Employment – labour laws and worker rightsILO – Skills and EmployabilityIndeed Career Advice – job search and interview tipsBrowse more openings at Bharti HR",
+    "apply_options": [
+      {
+        "title": "Bharti HR",
+        "link": "https://bhartihr.com/job-details/fulltime-full-stack-engineer-net-core-reactangular-sql-lucknow-1?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+      },
+      {
+        "title": "Jooble",
+        "link": "https://in.jooble.org/jdp/6902398239535560706?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+      },
+      {
+        "title": "Cutshort",
+        "link": "https://cutshort.io/job/Full-Stack-Engineer-Lucknow-Kanpur-SIPL-gjZfTL4a?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+      },
+      {
+        "title": "Foundit",
+        "link": "https://www.foundit.in/job/full-stack-engineer-fresher-national-institute-of-language-lucknow-56786433?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+      },
+      {
+        "title": "MyInternships.in",
+        "link": "https://myinternships.in/internships/betterplace-python-full-stack-developer-intern-lucknow-b8c400?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+      },
+      {
+        "title": "Getmereferred.com",
+        "link": "https://getmereferred.com/job-listing/full-stack-engineer-uptimeai-inc-lucknow-2-to-5-years-experience-f44ed974-f296-43c9-aabe-ee13c7d96420?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+      },
+      {
+        "title": "GRPL India",
+        "link": "https://grplindia.com/job/full-stack-engineer-job-lucknow/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+      },
+      {
+        "title": "CareerScan",
+        "link": "https://careerscan.in/jobs/full-stack-engineer-mue8uoth-19527-d3mm?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
+      }
+    ],
+    "job_id": "eyJqb2JfdGl0bGUiOiJGdWxsIFN0YWNrIEVuZ2luZWVyIiwiY29tcGFueV9uYW1lIjoiQmhhcnRpIEhSIiwiaHRpZG9jaWQiOiJZdWprRUVfeWNXWk5aTjQzQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJYlRIVmphMjV2ZHl4VmRIUmhjaUJRY21Ga1pYTm9MRWx1WkdsaCIsImdsIjoiaW4iLCJobCI6ImVuIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsWVhaWVZrNXNVVUpKUkRGMlVVVjBXV1JGTm1KdVdHZGliMWxuTFd3d1dXNWtjM0pMTTFReFdYTlNUa2cwTFhkWlVYSmtURlo0T0ZaclFuaEhjMkpFYUVFNVZtUm1lazFaWWxkMVVuTkxaMk5GUVVsVE5YQkVTM0V0ZFRGbVVtZDVWMFF6UWtoTlYzZ3lNWGxTVEd4NVJqQkhVak5hVVdjMlZHZFNVbVpGTm1aeVRqTnZhbFVTRjNkb1RGOWhkR0pDUlhSbGFqVk9iMUF5TkdGb2MwRlZHaUpCU0U0d1JUZEZTRkJqYzJvM1NteEVUakkwTWpRNGVrRkxUemwyYkZKWFVUSm4iLCJmY3YiOiIzIiwiZmNfaWQiOiJZdWprRUVfeWNXWk5aTjQzQUFBQUFBPT0ifQ=="
+}
+### TheirStack
+json response (TheirStack /v1/jobs/search)->
 {
     "id": 944112763,
     "job_title": "Operations And Sales Executive",
@@ -174,109 +278,6 @@ sample json resopnse->
     "matching_phrases": [],
     "matching_words": [],
     "matching_phrase_segments": null
-}
-### SerpAPI (Google Jobs)
-json response->
-{
-    "title": "Full Stack Engineer",
-    "company_name": "Bharti HR",
-    "location": "Lucknow, Uttar Pradesh",
-    "via": "Bharti HR",
-    "share_link": "https://www.google.co.in/search?ibp=htl;jobs&q=IT+Full+Stack+Engineer+jobs+in+Lucknow&htidocid=YujkEE_ycWZNZN43AAAAAA%3D%3D&hl=en-IN&shem=epsd1,esd2e,rimspwouoe,sdpie&shndl=37&shmd=H4sIAAAAAAAA_xXLPQrCQBBAYWw9gtWAnYSsCDbaCf4UFqJYh8k67K5Zd8LOBFN6BMEbehJj84oP3vg9Ghe7Lka4KNoGtsmFRJTh-_rAnWsQwmw9cII9s4s0WXvVVlbGiMTSiaIGW1p-GE5Uc2-GSf6pxGOmNqJStVjO-7JNbjbdDKgBDmcICY6dbRI_C7iqYoZTxhuJ_wFCP59dkwAAAA&shmds=v1_Ac3VAozqje9tO04hDZ4oXSSkP-yF7cusAclHITJ8f1tgR9lW7w&source=sh/x/job/li/m1/1#fpstate=tldetail&htivrt=jobs&htiq=IT+Full+Stack+Engineer+jobs+in+Lucknow&htidocid=YujkEE_ycWZNZN43AAAAAA%3D%3D",
-    "thumbnail": "https://serpapi.com/searches/6aff12c17d1a1375d94df936/images/1DBaLyjMhbwJigJq6Hm3mFAQMckMEg7VSA4AKr2eUDc.jpg",
-    "extensions": [
-      "₹14L–₹20L a year",
-      "Full–time"
-    ],
-    "detected_extensions": {
-      "salary": "₹14L–₹20L a year",
-      "schedule_type": "Full–time"
-    },
-    "source_link": "https://bhartihr.com/job-details/fulltime-full-stack-engineer-net-core-reactangular-sql-lucknow-1",
-    "job_title": "Full Stack Engineer",
-    "description": "Elite Digital Technologies is seeking an experienced Full Stack Engineer for a full-time on-site role in Lucknow. The candidate will be responsible for developing and maintaining both front-end and back-end components of web applications, collaborating closely with the product and design teams to deliver scalable and efficient solutions.\n\nKey ResponsibilitiesDesign, develop, and maintain front-end and back-end web applications.Build and consume REST APIs (GET, PUT, POST), ensuring seamless data integration.Create APIs that can be consumed by other developers and systems.Work on database design, schema creation, stored procedures, query optimization, and SQL script writing.Ensure application scalability, performance, and security.Collaborate with cross-functional teams for technical solutions and deployments.Engage in advanced technology areas such as Generative AI, Conversational AI, Azure, Cosmos DB, and Microsoft Bot Framework.Required Skills & ExperienceStrong experience in .NET, C#, .NET Core Web APIs (or any server-side platform).Proficiency with jQuery, Bootstrap, and modern JavaScript frameworks (React / Angular).Solid understanding of SQL Server or equivalent relational databases.Ability to design normalized databases and write optimized queries.Strong knowledge of consuming and integrating REST APIs.Good problem-solving and analytical skills.Exposure to cloud platforms (Azure preferred) and willingness to work on next-gen AI-driven projects.Good to HaveHands-on experience with Cosmos DB, Microsoft Bot Framework, and AI-related projects.Knowledge of modern DevOps practices and CI/CD pipelines.Ability to work in fast-paced and innovative environments.Why Join Us?Work with a forward-thinking digital team.Opportunity to upskill in AI, Azure, and modern cloud technologies.Competitive salary and growth-driven career path.How to ApplyEmail your updated CV to info@bhartihr.com or call/WhatsApp 9984703333, 8188998866, 8188998899.\n\nOffice: Sahara Shopping Centre, First Floor, Office No. 293 & 294, Near Lekhraj Market Metro Station, Gate No. 3, Lucknow, Uttar Pradesh\n\nBharti HR never charges candidates any fee for a job.Helpful career resources\n\nNational Career Service (NCS) – Government of India job & career portalMinistry of Labour & Employment – labour laws and worker rightsILO – Skills and EmployabilityIndeed Career Advice – job search and interview tipsBrowse more openings at Bharti HR",
-    "apply_options": [
-      {
-        "title": "Bharti HR",
-        "link": "https://bhartihr.com/job-details/fulltime-full-stack-engineer-net-core-reactangular-sql-lucknow-1?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
-      },
-      {
-        "title": "Jooble",
-        "link": "https://in.jooble.org/jdp/6902398239535560706?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
-      },
-      {
-        "title": "Cutshort",
-        "link": "https://cutshort.io/job/Full-Stack-Engineer-Lucknow-Kanpur-SIPL-gjZfTL4a?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
-      },
-      {
-        "title": "Foundit",
-        "link": "https://www.foundit.in/job/full-stack-engineer-fresher-national-institute-of-language-lucknow-56786433?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
-      },
-      {
-        "title": "MyInternships.in",
-        "link": "https://myinternships.in/internships/betterplace-python-full-stack-developer-intern-lucknow-b8c400?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
-      },
-      {
-        "title": "Getmereferred.com",
-        "link": "https://getmereferred.com/job-listing/full-stack-engineer-uptimeai-inc-lucknow-2-to-5-years-experience-f44ed974-f296-43c9-aabe-ee13c7d96420?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
-      },
-      {
-        "title": "GRPL India",
-        "link": "https://grplindia.com/job/full-stack-engineer-job-lucknow/?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
-      },
-      {
-        "title": "CareerScan",
-        "link": "https://careerscan.in/jobs/full-stack-engineer-mue8uoth-19527-d3mm?utm_campaign=google_jobs_apply&utm_source=google_jobs_apply&utm_medium=organic"
-      }
-    ],
-    "job_id": "eyJqb2JfdGl0bGUiOiJGdWxsIFN0YWNrIEVuZ2luZWVyIiwiY29tcGFueV9uYW1lIjoiQmhhcnRpIEhSIiwiaHRpZG9jaWQiOiJZdWprRUVfeWNXWk5aTjQzQUFBQUFBPT0iLCJ1dWxlIjoidytDQUlRSUNJYlRIVmphMjV2ZHl4VmRIUmhjaUJRY21Ga1pYTm9MRWx1WkdsaCIsImdsIjoiaW4iLCJobCI6ImVuIiwiZmMiOiJFc3dCQ293QlFVUkVZbGRsWVhaWVZrNXNVVUpKUkRGMlVVVjBXV1JGTm1KdVdHZGliMWxuTFd3d1dXNWtjM0pMTTFReFdYTlNUa2cwTFhkWlVYSmtURlo0T0ZaclFuaEhjMkpFYUVFNVZtUm1lazFaWWxkMVVuTkxaMk5GUVVsVE5YQkVTM0V0ZFRGbVVtZDVWMFF6UWtoTlYzZ3lNWGxTVEd4NVJqQkhVak5hVVdjMlZHZFNVbVpGTm1aeVRqTnZhbFVTRjNkb1RGOWhkR0pDUlhSbGFqVk9iMUF5TkdGb2MwRlZHaUpCU0U0d1JUZEZTRkJqYzJvM1NteEVUakkwTWpRNGVrRkxUemwyYkZKWFVUSm4iLCJmY3YiOiIzIiwiZmNfaWQiOiJZdWprRUVfeWNXWk5aTjQzQUFBQUFBPT0ifQ=="
-}
-### TheirStack
-json resopnse->
-{
-    "job_id": "RDE3MVcwSlVGUGJCYnVoR0FBQUFBQT09OkVzc0JDb3dCUVVSRVlsZGxXV0oyUnpKUU1GOXRWbUpaT0d4dldqTnZVVWt0U1dGVFlURkhjMVJXYnpCMFJGb3pXa05SU3kxdlpXRTJNRFpSVkRWeFpERlpTbEUyWWpjeFYyMVRNRmRzTUV0cmIyUlJiRGhEV1RSbVZuSnpjRlZyTkZWc1RYVTRkRU4yWjJkbkxYYzVTMHhJTFZnMk0ycEZMV3BqUjJJeFpHWkVNa3RHZGtWMFdGQjRiemhQWDFNM2FXTVNGblJCVERCaGNsTlhTVkJYT0RGelVWQnhVQzA1VTFFYUlrRklUakJGTjBoblVHMU1Zbkk1ZEVoV1NGOTVUa2QzVTBKblpteFVNM0ZNY0djOjc3ODNjMmI5",
-    "job_title": "Sales and Marketing Director",
-    "employer_name": "Lucknow Motherland Developers LLP",
-    "employer_logo": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_2v5VAuFCztoY0ZXSTw7TqwOM_DNPWt0u-UJ4&s=0",
-    "employer_website": null,
-    "job_publisher": "Apna Jobs",
-    "job_employment_type": "Full-time",
-    "job_employment_types": [
-      "FULLTIME"
-    ],
-    "job_apply_link": "https://apna.co/job/lucknow/sales-and-marketing-director-804240343",
-    "job_apply_is_direct": false,
-    "apply_options": [
-      {
-        "apply_link": "https://apna.co/job/lucknow/sales-and-marketing-director-804240343",
-        "is_direct": false,
-        "publisher": "Apna Jobs"
-      }
-    ],
-    "job_description": "Sales and Marketing Director job opportunity.",
-    "job_is_remote": false,
-    "job_posted_at": "11 hours ago",
-    "job_posted_at_timestamp": 1794333600,
-    "job_posted_at_datetime_utc": "2026-11-10T18:00:00.000Z",
-    "job_location": "Lucknow, Uttar Pradesh, India",
-    "job_city": "Lucknow",
-    "job_state": "Uttar Pradesh",
-    "job_country": "IN",
-    "job_latitude": 26.8466937,
-    "job_longitude": 80.94616599999999,
-    "job_benefits": null,
-    "job_benefits_strings": null,
-    "job_google_link": "https://www.google.com/search?q=jobs&gl=india&hl=en&udm=8#vhid=vt%3D20/docid%3DD171W0JUFPbBbuhGAAAAAA%3D%3D&vssid=jobs-detail-viewer",
-    "job_salary": null,
-    "job_salary_string": null,
-    "job_min_salary": null,
-    "job_max_salary": null,
-    "job_salary_period": null,
-    "job_highlights": {},
-    "job_onet_soc": null,
-    "job_onet_job_zone": null,
-    "employer_reviews": null,
-    "job_uid": "D171W0JUFPbBbuhGAAAAAA=="
 }
 ### Pinecone SDK snippets used
 (paste here)

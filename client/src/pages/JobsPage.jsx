@@ -127,7 +127,13 @@ export default function JobsPage() {
   const [busy, setBusy] = useState(false);
 
   const refreshMatches = useCallback(async () => {
+    console.log('[jobs-page] refreshing matches', { filter });
     const data = await api(`/jobs/matches?filter=${filter}`);
+    console.log('[jobs-page] refreshed matches received', {
+      status: data.status,
+      count: data.matches?.length ?? 0,
+      filter,
+    });
     setMatches(data.matches);
     setMatchStatus(data.status);
     return data;
@@ -141,14 +147,21 @@ export default function JobsPage() {
 
     async function load() {
       try {
+        console.log('[jobs-page] requesting matches', { filter });
         const data = await api(`/jobs/matches?filter=${filter}`);
         if (!active) return;
+        console.log('[jobs-page] matches response received', {
+          status: data.status,
+          count: data.matches?.length ?? 0,
+          filter,
+        });
         setMatches(data.matches);
         setMatchStatus(data.status);
         setListLoading(false);
         if (data.status === 'pending') timer = setTimeout(load, 1500);
       } catch (error) {
         if (!active) return;
+        console.log('[jobs-page] matches request failed', { errorName: error?.name, filter });
         setListError(error.message);
         setListLoading(false);
       }
@@ -157,6 +170,22 @@ export default function JobsPage() {
     load();
     return () => { active = false; clearTimeout(timer); };
   }, [filter, reloadKey]);
+
+  useEffect(() => {
+    if (listLoading) {
+      console.log('[jobs-page] match list loading', { filter });
+      return;
+    }
+    if (listError) {
+      console.log('[jobs-page] match list not rendered because request failed', { filter });
+      return;
+    }
+    console.log('[jobs-page] match list rendered', {
+      status: matchStatus,
+      filter,
+      visibleCount: matches.length,
+    });
+  }, [filter, listError, listLoading, matchStatus, matches.length]);
 
   const loadJob = useCallback(async () => {
     if (!jobId) {

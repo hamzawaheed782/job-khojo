@@ -138,6 +138,7 @@ export const resumeSaveSchema = z.object({
  */
 export async function parsePdf(req, res, next) {
   try {
+    console.log('[resume:parse] controller started');
     if (!req.file) {
       throw new AppError(400, 'NO_FILE', 'No PDF file uploaded');
     }
@@ -148,16 +149,27 @@ export async function parsePdf(req, res, next) {
       throw new AppError(415, 'INVALID_FILE_TYPE', 'File does not appear to be a valid PDF');
     }
 
+    console.log('[resume:parse] PDF upload validated', { byteCount: req.file.size });
     let result;
     try {
+      console.log('[resume:parse] text extraction and parsing started');
       result = await parseResumePdf(req.file.buffer);
+      console.log('[resume:parse] text extraction and parsing completed', {
+        provider: result.provider,
+        pageCount: result.pageCount,
+      });
     } catch (err) {
+      console.log('[resume:parse] parsing failed', {
+        errorName: err?.name,
+        errorCode: err?.code ?? null,
+      });
       if (err.code === 'PARSE_FAILED') {
         return sendError(res, 422, 'PARSE_FAILED', 'Could not extract data from the PDF. Please try again or enter manually.');
       }
       throw err;
     }
 
+    console.log('[resume:parse] parsed draft response ready');
     return sendSuccess(res, {
       parsedData: result.parsedData,
       rawTextSnippet: result.rawTextSnippet,
@@ -167,6 +179,10 @@ export async function parsePdf(req, res, next) {
       originalFileName: req.file.originalname,
     });
   } catch (err) {
+    console.log('[resume:parse] controller failed', {
+      errorName: err?.name,
+      errorCode: err?.code ?? null,
+    });
     next(err);
   }
 }
@@ -178,9 +194,14 @@ export async function parsePdf(req, res, next) {
  */
 export async function saveResume(req, res, next) {
   try {
+    console.log('[resume:save] controller started');
     // Validate body with Zod
+    console.log('[resume:save] payload validation started');
     const result = resumeSaveSchema.safeParse(req.body);
     if (!result.success) {
+      console.log('[resume:save] payload validation failed', {
+        issueCount: result.error.errors.length,
+      });
       return res.status(400).json({
         success: false,
         error: {
@@ -196,10 +217,14 @@ export async function saveResume(req, res, next) {
 
     const data = result.data;
     const userId = req.user.id;
+    console.log('[resume:save] payload validation passed', { source: data.source });
 
     // Build resumeQuery from parsedData
+    console.log('[resume:save] resume search query build started');
     const resumeQuery = buildResumeQuery(data.parsedData, data.parsedData.personalInfo?.title);
+    console.log('[resume:save] resume search query built', { characterCount: resumeQuery.length });
 
+    console.log('[resume:save] MongoDB resume upsert started');
     const resumeDoc = await Resume.findOneAndUpdate(
       { userId },
       {
@@ -215,17 +240,26 @@ export async function saveResume(req, res, next) {
       },
       { upsert: true, new: true, runValidators: true }
     );
+    console.log('[resume:save] MongoDB resume upsert completed', { saved: Boolean(resumeDoc) });
 
     // Update user status
+    console.log('[resume:save] user onboarding status update started');
     await User.findByIdAndUpdate(userId, {
       onboardingStatus: 'complete',
       matchStatus: 'pending',
     });
+    console.log('[resume:save] user onboarding status update completed');
 
+    console.log('[resume:save] matching requested');
     void queueMatching(userId);
 
+    console.log('[resume:save] saved response ready');
     return sendSuccess(res, { resume: resumeDoc });
   } catch (err) {
+    console.log('[resume:save] controller failed', {
+      errorName: err?.name,
+      errorCode: err?.code ?? null,
+    });
     next(err);
   }
 }

@@ -11,4 +11,4 @@ const applicationSchema = new mongoose.Schema(
 
 applicationSchema.index({ userId: 1, jobId: 1 }, { unique: true });
 
-export const Application = mongoose.model('Application', applicationSchema);
+export const Application = mongoose.model('applications', applicationSchema);

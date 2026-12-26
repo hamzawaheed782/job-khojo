@@ -50,16 +50,24 @@ function todayIST() {
 async function runProvider(name, fetchFn, normalizeFn, ttlDays) {
   const stats = { fetched: 0, kept: 0, droppedOutOfArea: 0, error: null };
 
+  console.log(`[ingest:${name}] provider started`);
   let rawJobs;
   try {
     rawJobs = await fetchFn();
+    console.log(`[ingest:${name}] fetch completed`, { fetched: rawJobs.length });
   } catch (err) {
+    console.log(`[ingest:${name}] fetch failed`, {
+      errorName: err?.name,
+      errorCode: err?.code ?? null,
+      status: err?.response?.status ?? err?.status ?? null,
+    });
     stats.error = err.message;
     return stats;
   }
 
   stats.fetched = rawJobs.length;
   const toUpsertPinecone = [];
+  console.log(`[ingest:${name}] normalization and MongoDB processing started`);
 
   for (const raw of rawJobs) {
     const normalized = normalizeFn(raw);
@@ -99,16 +107,33 @@ async function runProvider(name, fetchFn, normalizeFn, ttlDays) {
     }
   }
 
+  console.log(`[ingest:${name}] MongoDB processing completed`, {
+    fetched: stats.fetched,
+    kept: stats.kept,
+    droppedOutOfArea: stats.droppedOutOfArea,
+    pineconePending: toUpsertPinecone.length,
+  });
+
   // Upsert new jobs to Pinecone in one call (batched inside)
   if (toUpsertPinecone.length) {
     try {
+      console.log(`[ingest:${name}] Pinecone upsert started`, { count: toUpsertPinecone.length });
       await upsertJobs(toUpsertPinecone);
+      console.log(`[ingest:${name}] Pinecone upsert completed`);
     } catch (err) {
       console.error(`[ingest:${name}] Pinecone upsert error: ${err.message}`);
+      console.log(`[ingest:${name}] Pinecone upsert failed`, {
+        errorName: err?.name,
+        errorCode: err?.code ?? null,
+        status: err?.status ?? null,
+      });
       stats.error = `Pinecone: ${err.message}`;
     }
+  } else {
+    console.log(`[ingest:${name}] Pinecone upsert skipped; no new jobs`);
   }
 
+  console.log(`[ingest:${name}] provider completed`);
   return stats;
 }
 
@@ -117,16 +142,21 @@ async function runProvider(name, fetchFn, normalizeFn, ttlDays) {
  * @returns {Promise<number>} Number of jobs removed
  */
 async function runCleanup() {
+  console.log('[ingest:cleanup] expired-job lookup started');
   const expiredJobs = await Job.find({ expiresAt: { $lt: new Date() } }, '_id').lean();
+  console.log('[ingest:cleanup] expired-job lookup completed', { count: expiredJobs.length });
   if (!expiredJobs.length) return 0;
 
   const ids = expiredJobs.map(j => j._id.toString());
 
   // Keep the Mongo jobs and their applications if vector deletion fails.
+  console.log('[ingest:cleanup] Pinecone vector deletion started', { count: ids.length });
   await deleteJobs(ids);
+  console.log('[ingest:cleanup] Pinecone vector deletion completed');
   await Job.deleteMany({ _id: { $in: expiredJobs.map(j => j._id) } });
   await Match.deleteMany({ jobId: { $in: expiredJobs.map(j => j._id) } });
   await Application.deleteMany({ jobId: { $in: expiredJobs.map(j => j._id) } });
+  console.log('[ingest:cleanup] MongoDB cleanup completed', { count: ids.length });
   return ids.length;
 }
 
@@ -137,20 +167,26 @@ async function runCleanup() {
  * @throws {Error} If ALLOW_LIVE_INGEST=false or another run is already in progress.
  */
 export async function runIngest() {
+  console.log('[ingest] run requested');
   if (!env.ALLOW_LIVE_INGEST) {
+    console.log('[ingest] run blocked; live ingest is disabled');
     throw new Error('Live ingest is disabled. Set ALLOW_LIVE_INGEST=true to enable.');
   }
   if (_running) {
+    console.log('[ingest] run blocked; another run is in progress');
     throw new Error('An ingest run is already in progress.');
   }
 
   _running = true;
   const runDate = todayIST();
+  console.log('[ingest] creating IngestRun record');
   const run = await IngestRun.create({ runDate, startedAt: new Date() });
+  console.log('[ingest] IngestRun record created');
 
   try {
     const ttlDays = env.JOB_TTL_DAYS;
 
+    console.log('[ingest] provider runs started');
     const [jsearchStats, serpapiStats, theirstackStats] = await Promise.allSettled([
       runProvider('jsearch', fetchJSearch, normalizeJSearch, ttlDays),
       runProvider('serpapi', fetchSerpApi, normalizeSerpApi, ttlDays),
@@ -170,10 +206,37 @@ export async function runIngest() {
 
     const newJobs =
       perProvider.jsearch.kept + perProvider.serpapi.kept + perProvider.theirstack.kept;
+    console.log('[ingest] provider runs completed', {
+      jsearch: {
+        fetched: perProvider.jsearch.fetched,
+        kept: perProvider.jsearch.kept,
+        droppedOutOfArea: perProvider.jsearch.droppedOutOfArea,
+        failed: Boolean(perProvider.jsearch.error),
+      },
+      serpapi: {
+        fetched: perProvider.serpapi.fetched,
+        kept: perProvider.serpapi.kept,
+        droppedOutOfArea: perProvider.serpapi.droppedOutOfArea,
+        failed: Boolean(perProvider.serpapi.error),
+      },
+      theirstack: {
+        fetched: perProvider.theirstack.fetched,
+        kept: perProvider.theirstack.kept,
+        droppedOutOfArea: perProvider.theirstack.droppedOutOfArea,
+        failed: Boolean(perProvider.theirstack.error),
+      },
+      newJobs,
+    });
 
+    console.log('[ingest] cleanup started');
     const expiredRemoved = await runCleanup();
-    await matchAllUsers();
+    console.log('[ingest] cleanup completed', { expiredRemoved });
 
+    console.log('[ingest] matching all users started');
+    await matchAllUsers();
+    console.log('[ingest] matching all users completed');
+
+    console.log('[ingest] finalizing IngestRun record');
     await IngestRun.updateOne(
       { _id: run._id },
       {
@@ -186,9 +249,15 @@ export async function runIngest() {
         },
       }
     );
+    console.log('[ingest] IngestRun record finalized');
 
     return IngestRun.findById(run._id).lean();
   } catch (err) {
+    console.log('[ingest] run failed', {
+      errorName: err?.name,
+      errorCode: err?.code ?? null,
+      status: err?.status ?? null,
+    });
     await IngestRun.updateOne(
       { _id: run._id },
       { $set: { finishedAt: new Date(), status: 'failed' } }
@@ -196,6 +265,7 @@ export async function runIngest() {
     throw err;
   } finally {
     _running = false;
+    console.log('[ingest] run lock released');
   }
 }
 

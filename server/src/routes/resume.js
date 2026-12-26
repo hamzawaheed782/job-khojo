@@ -5,8 +5,18 @@ import { resumeUpload, parsePdf, saveResume, getResume } from '../controllers/re
 
 const router = Router();
 
+router.use((req, res, next) => {
+  if (req.method === 'PUT') console.log('[resume:save] request reached route');
+  next();
+});
+
 // All resume routes require authentication
 router.use(requireAuth);
+
+router.use((req, res, next) => {
+  if (req.method === 'PUT') console.log('[resume:save] authentication passed');
+  next();
+});
 
 /**
  * POST /api/resume/parse
@@ -26,7 +36,14 @@ router.post(
 );
 
 /** PUT /api/resume — save / update resume */
-router.put('/', saveResume);
+router.put(
+  '/',
+  (req, res, next) => {
+    console.log('[resume:save] PUT handler reached');
+    next();
+  },
+  saveResume
+);
 
 /** GET /api/resume — get current resume */
 router.get('/', getResume);

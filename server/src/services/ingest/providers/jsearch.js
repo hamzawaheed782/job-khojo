@@ -30,7 +30,7 @@ export async function fetchJSearch() {
   const allJobs = [];
 
   for (let page = 1; page <= JSEARCH_NUM_PAGES; page++) {
-    const response = await axios.get('https://jsearch.p.rapidapi.com/search', {
+    const response = await axios.get('https://jsearch.p.rapidapi.com/search-v2', {
       params: {
         query: `${JOB_QUERY} in ${JOB_LOCATION}`,
         page: String(page),

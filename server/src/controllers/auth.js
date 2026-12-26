@@ -53,25 +53,35 @@ export async function register(req, res, next) {
 /** POST /api/auth/login */
 export async function login(req, res, next) {
   try {
+    console.log('[auth:login] controller started');
     const { email, password } = req.body;
 
+    console.log('[auth:login] database user lookup started');
     const user = await User.findOne({ email });
+    console.log('[auth:login] database user lookup completed');
     if (!user) {
+      console.log('[auth:login] authentication rejected');
       // Generic message — do not reveal whether email exists
       return next(new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password'));
     }
 
     // Google-only account: no password hash
     if (!user.passwordHash) {
+      console.log('[auth:login] authentication rejected');
       return next(new AppError(401, 'GOOGLE_ACCOUNT_EXISTS', 'This account uses Google sign-in'));
     }
 
+    console.log('[auth:login] password verification started');
     const valid = await user.verifyPassword(password);
+    console.log('[auth:login] password verification completed', { valid });
     if (!valid) {
+      console.log('[auth:login] authentication rejected');
       return next(new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password'));
     }
 
+    console.log('[auth:login] setting session cookie');
     signAndSetCookie(res, user._id.toString());
+    console.log('[auth:login] login succeeded; sending response');
     return sendSuccess(res, {
       user: {
         id: user._id,
@@ -82,6 +92,10 @@ export async function login(req, res, next) {
       },
     });
   } catch (err) {
+    console.log('[auth:login] controller failed', {
+      errorName: err?.name,
+      errorCode: err?.code ?? null,
+    });
     next(err);
   }
 }
@@ -115,6 +129,8 @@ export async function getMe(req, res, next) {
  * Signs a JWT cookie and redirects to the client.
  */
 export function googleCallback(req, res) {
+  console.log('[auth:google] setting session cookie');
   signAndSetCookie(res, req.user._id.toString());
+  console.log('[auth:google] login succeeded; redirecting to client');
   res.redirect(process.env.CLIENT_URL || 'http://localhost:5173');
 }

@@ -12,11 +12,22 @@ export const jobParamsSchema = z.object({
 });
 
 export async function getMatches(req, res, next) {
+  console.log('[jobs:matches] request received', { filter: req.query.filter });
   try {
     const result = await listUserMatches(req.user.id, req.query.filter);
     if (!result) throw new AppError(404, 'NOT_FOUND', 'User not found');
+    console.log('[jobs:matches] response sent', {
+      status: result.status,
+      count: result.matches.length,
+      filter: req.query.filter,
+    });
     return sendSuccess(res, result);
   } catch (error) {
+    console.log('[jobs:matches] request failed', {
+      errorName: error?.name,
+      errorCode: error?.code ?? null,
+      status: error?.status ?? null,
+    });
     return next(error);
   }
 }

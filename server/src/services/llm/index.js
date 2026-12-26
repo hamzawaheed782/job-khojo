@@ -25,27 +25,41 @@ import { callGemini } from './gemini.js';
  * @throws {Error} if both providers fail or output fails Zod validation twice.
  */
 export async function generateJson({ systemPrompt, userPrompt, schema, task = 'llm' }) {
+  console.log(`[llm] ${task} generation started`);
   // --- Try Groq ---
   let groqData;
   let groqError;
   try {
     groqData = await callGroq(systemPrompt, userPrompt);
   } catch (err) {
+    console.log(`[llm] ${task} Groq call failed`, {
+      errorName: err?.name,
+      status: err?.status ?? err?.response?.status ?? null,
+    });
     groqError = err;
   }
 
   if (groqData !== undefined) {
     const parsed = schema.safeParse(groqData);
-    if (parsed.success) return { data: parsed.data, provider: 'groq' };
+    if (parsed.success) {
+      console.log(`[llm] ${task} Groq output validated`);
+      return { data: parsed.data, provider: 'groq' };
+    }
     // Zod validation failed — log and fall through to Gemini
+    console.log(`[llm] ${task} Groq output failed schema validation`);
     groqError = new Error(`${task}: Groq output failed schema validation: ${parsed.error.message}`);
   }
 
   // --- Fall back to Gemini ---
+  console.log(`[llm] ${task} falling back to Gemini`);
   let geminiData;
   try {
     geminiData = await callGemini(systemPrompt, userPrompt);
   } catch (err) {
+    console.log(`[llm] ${task} Gemini call failed`, {
+      errorName: err?.name,
+      status: err?.status ?? err?.response?.status ?? null,
+    });
     // Both providers failed — throw combined error
     throw new Error(
       `${task}: both LLM providers failed. Groq: ${groqError?.message}. Gemini: ${err?.message}`
@@ -53,8 +67,12 @@ export async function generateJson({ systemPrompt, userPrompt, schema, task = 'l
   }
 
   const parsed = schema.safeParse(geminiData);
-  if (parsed.success) return { data: parsed.data, provider: 'gemini' };
+  if (parsed.success) {
+    console.log(`[llm] ${task} Gemini output validated`);
+    return { data: parsed.data, provider: 'gemini' };
+  }
 
+  console.log(`[llm] ${task} Gemini output failed schema validation`);
   throw new Error(
     `${task}: Gemini output also failed schema validation: ${parsed.error.message}. Groq error: ${groqError?.message}`
   );
