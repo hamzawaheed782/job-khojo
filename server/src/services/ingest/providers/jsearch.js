@@ -45,7 +45,7 @@ export async function fetchJSearch() {
       timeout: 15_000,
     });
 
-    const jobs = response.data?.data ?? [];
+    const jobs = response.data?.data?.jobs ?? [];
     allJobs.push(...jobs);
     if (jobs.length === 0) break;
   }
@@ -59,20 +59,29 @@ export async function fetchJSearch() {
  * @returns {object} Normalized job fields
  */
 export function normalizeJSearch(raw) {
-  // employment_statuses is an array like ["full_time"]
-  const empType = (raw.employment_statuses?.[0] ?? '').replace(/_/g, ' ');
+  // Use job_employment_types (array) or job_employment_type (string)
+  const empType =
+    (raw.job_employment_types?.[0] ?? raw.job_employment_type ?? '').replace(/_/g, ' ');
 
   return {
     provider: 'jsearch',
-    providerJobId: String(raw.id ?? ''),
+    providerJobId: String(raw.job_id ?? ''),
     title: raw.job_title ?? '',
-    company: raw.company ?? '',
-    location: raw.long_location ?? raw.location ?? raw.short_location ?? '',
+    company: raw.employer_name ?? '',
+    location: raw.job_location ??
+      [raw.job_city, raw.job_state, raw.job_country].filter(Boolean).join(', '),
     employmentType: empType,
-    postedAt: raw.date_posted ? new Date(raw.date_posted) : null,
-    applyLink: raw.final_url ?? raw.source_url ?? raw.url ?? '',
-    description: (raw.description ?? '').replace(/<[^>]+>/g, '').trim(),
-    salaryText: raw.salary_string ?? '',
+    postedAt: raw.job_posted_at_datetime_utc
+      ? new Date(raw.job_posted_at_datetime_utc)
+      : raw.job_posted_at
+      ? new Date(raw.job_posted_at)
+      : null,
+    applyLink: raw.job_apply_link ??
+      raw.apply_options?.[0]?.apply_link ??
+      raw.job_google_link ??
+      '',
+    description: (raw.job_description ?? '').replace(/<[^>]+>/g, '').trim(),
+    salaryText: raw.job_salary_string ?? '',
     raw,
   };
 }
