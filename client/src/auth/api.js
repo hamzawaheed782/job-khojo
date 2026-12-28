@@ -8,13 +8,15 @@ export class ApiError extends Error {
   }
 }
 
+const API_BASE = import.meta.env.VITE_API_URL || '';
+
 export async function api(path, options = {}) {
   const headers = new Headers(options.headers || {});
   const bodyIsForm = options.body instanceof FormData;
   if (options.body && !bodyIsForm && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_BASE}/api${path}`, {
     ...options,
     headers,
     credentials: 'include',
