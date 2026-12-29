@@ -7,6 +7,8 @@ import { env } from './config/env.js';
 import { connectDB } from './config/db.js';
 import { startScheduler } from './services/ingest/scheduler.js';
 
+app.set('trust proxy', 1);
+
 async function start() {
   try {
     await connectDB();
